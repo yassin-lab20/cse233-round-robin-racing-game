@@ -1,0 +1,516 @@
+============================================================
+ CSE233 Operating Systems - Round-Robin Racing Game
+============================================================
+ Race configuration
+   Cars               : 3
+   Track length       : 40.00 units
+   Time quantum       : 100 ms
+   Pit-stop markers   : enabled, every 30.00 units (1 round blocked)
+   Boost zones        : every 25.0 units, 6.0 units wide, x1.60 for 3 turns
+   Track obstacles    : 8% per turn (lose the turn, or speed x0.50 for 2 turns)
+   Individual events  : 6% per turn (breakdown, or speed x1.50 for 3 turns)
+   Weather            : changes every 1500 ms of simulated time
+                        clear x1.00, rain x0.75, fog x0.60
+   Random seed        : 2026
+   Round limit        : none (run to completion)
+   Scheduler          : round-robin, one quantum per turn
+   Track snapshot     : every 1 round(s)
+   Display            : plain text, one block per round
+
+ How the time quantum is measured
+   The quantum is simulated CPU time in milliseconds. One turn
+   gives a car exactly 100 ms of CPU time. A car whose base speed
+   is s units/second advances s * 100 / 1000 units in one turn,
+   multiplied by the weather factor and by any boost or damage
+   the car is carrying at that moment.
+
+   car   base speed        units per turn    turns to finish
+   1     20.00             2.000             20
+   2     16.00             1.600             25
+   3     12.00             1.200             34
+
+ Initial race state
+   car 1  position 0.00  status waiting  speed x1.00
+   car 2  position 0.00  status waiting  speed x1.00
+   car 3  position 0.00  status waiting  speed x1.00
+============================================================
+
+ Race starts: 3 cars, 40.00 units to the finish line
+
+ round 1   clock 0      0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 1500 ms)
+   car 1 [.........................~~~~~|.........]    0.00/40.00  waiting  turns=0    cpu=0ms  <== next
+   car 2 [.........................~~~~~|.........]    0.00/40.00  waiting  turns=0    cpu=0ms
+   car 3 [.........................~~~~~|.........]    0.00/40.00  waiting  turns=0    cpu=0ms
+   last: race about to start
+
+ round 2   clock 300    0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 1200 ms)
+   car 1 [##.......................~~~~~|.........]    2.00/40.00  waiting  turns=1    cpu=100ms  <== next
+   car 2 [##.......................~~~~~|.........]    1.60/40.00  waiting  turns=1    cpu=100ms
+   car 3 [#........................~~~~~|.........]    1.20/40.00  waiting  turns=1    cpu=100ms
+   last: race about to start
+
+ round 3   clock 600    0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 900 ms)
+   car 1 [####.....................~~~~~|.........]    4.00/40.00  waiting  turns=2    cpu=200ms  <== next
+   car 2 [###......................~~~~~|.........]    3.20/40.00  waiting  turns=2    cpu=200ms
+   car 3 [##.......................~~~~~|.........]    2.40/40.00  waiting  turns=2    cpu=200ms
+   last: race about to start
+
+ round 4   clock 900    0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 600 ms)
+   car 1 [######...................~~~~~|.........]    6.00/40.00  waiting  turns=3    cpu=300ms  <== next
+   car 2 [#####....................~~~~~|.........]    4.80/40.00  waiting  turns=3    cpu=300ms
+   car 3 [####.....................~~~~~|.........]    3.60/40.00  waiting  turns=3    cpu=300ms
+   last: race about to start
+
+ round 5   clock 1200   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 300 ms)
+   car 1 [########.................~~~~~|.........]    8.00/40.00  waiting  turns=4    cpu=400ms  <== next
+   car 2 [######...................~~~~~|.........]    6.40/40.00  waiting  turns=4    cpu=400ms
+   car 3 [#####....................~~~~~|.........]    4.80/40.00  waiting  turns=4    cpu=400ms
+   last: race about to start
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+
+ round 6   clock 1500   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 1500 ms)
+   car 1 [##########...............~~~~~|.........]   10.00/40.00  waiting  turns=5    cpu=500ms  <== next
+   car 2 [########.................~~~~~|.........]    8.00/40.00  waiting  turns=5    cpu=500ms
+   car 3 [######...................~~~~~|.........]    6.00/40.00  waiting  turns=5    cpu=500ms
+   prev: race about to start
+   last: weather changes to rain: car speed x0.75 (hazards x1.5)
+
+ round 7   clock 1800   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 1200 ms)
+   car 1 [############.............~~~~~|.........]   11.50/40.00  waiting  turns=6    cpu=600ms  <== next
+   car 2 [#########................~~~~~|.........]    9.20/40.00  waiting  turns=6    cpu=600ms
+   car 3 [#######..................~~~~~|.........]    6.90/40.00  waiting  turns=6    cpu=600ms
+   prev: race about to start
+   last: weather changes to rain: car speed x0.75 (hazards x1.5)
+
+ round 8   clock 2100   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 900 ms)
+   car 1 [#############............~~~~~|.........]   13.00/40.00  waiting  turns=7    cpu=700ms  <== next
+   car 2 [##########...............~~~~~|.........]   10.40/40.00  waiting  turns=7    cpu=700ms
+   car 3 [########.................~~~~~|.........]    7.80/40.00  waiting  turns=7    cpu=700ms
+   prev: race about to start
+   last: weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 hits debris and loses this turn
+
+ round 9   clock 2400   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 600 ms)
+   car 1 [#############............~~~~~|.........]   13.00/40.00  waiting  turns=8    cpu=800ms  <== next
+   car 2 [############.............~~~~~|.........]   11.60/40.00  waiting  turns=8    cpu=800ms
+   car 3 [#########................~~~~~|.........]    8.70/40.00  waiting  turns=8    cpu=800ms
+   prev: race about to start
+   prev: weather changes to rain: car speed x0.75 (hazards x1.5)
+   last: car 1 hits debris and loses this turn
+  car 1 hits debris and loses this turn
+
+ round 10  clock 2700   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 300 ms)
+   car 1 [#############............~~~~~|.........]   13.00/40.00  waiting  turns=9    cpu=900ms  <== next
+   car 2 [#############............~~~~~|.........]   12.80/40.00  waiting  turns=9    cpu=900ms
+   car 3 [##########...............~~~~~|.........]    9.60/40.00  waiting  turns=9    cpu=900ms
+   prev: race about to start
+   prev: weather changes to rain: car speed x0.75 (hazards x1.5)
+   prev: car 1 hits debris and loses this turn
+   last: car 1 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+
+ round 11  clock 3000   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 1500 ms)
+   car 1 [###############..........~~~~~|.........]   14.50/40.00  waiting  turns=10   cpu=1000ms  <== next
+   car 2 [#############............~~~~~|.........]   12.80/40.00  waiting  turns=10   cpu=1000ms
+   car 3 [###########..............~~~~~|.........]   10.50/40.00  waiting  turns=10   cpu=1000ms
+   prev: car 1 hits debris and loses this turn
+   prev: car 1 hits debris and loses this turn
+   prev: car 2 hits debris and loses this turn
+   last: weather changes to clear: car speed x1.00 (hazards x1.0)
+
+ round 12  clock 3300   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 1200 ms)
+   car 1 [#################........~~~~~|.........]   16.50/40.00  waiting  turns=11   cpu=1100ms  <== next
+   car 2 [##############...........~~~~~|.........]   14.40/40.00  waiting  turns=11   cpu=1100ms
+   car 3 [############.............~~~~~|.........]   11.70/40.00  waiting  turns=11   cpu=1100ms
+   prev: car 1 hits debris and loses this turn
+   prev: car 1 hits debris and loses this turn
+   prev: car 2 hits debris and loses this turn
+   last: weather changes to clear: car speed x1.00 (hazards x1.0)
+
+ round 13  clock 3600   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 900 ms)
+   car 1 [###################......~~~~~|.........]   18.50/40.00  waiting  turns=12   cpu=1200ms  <== next
+   car 2 [################.........~~~~~|.........]   16.00/40.00  waiting  turns=12   cpu=1200ms
+   car 3 [#############............~~~~~|.........]   12.90/40.00  waiting  turns=12   cpu=1200ms
+   prev: car 1 hits debris and loses this turn
+   prev: car 1 hits debris and loses this turn
+   prev: car 2 hits debris and loses this turn
+   last: weather changes to clear: car speed x1.00 (hazards x1.0)
+
+ round 14  clock 3900   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 600 ms)
+   car 1 [#####################....~~~~~|.........]   20.50/40.00  waiting  turns=13   cpu=1300ms  <== next
+   car 2 [##################.......~~~~~|.........]   17.60/40.00  waiting  turns=13   cpu=1300ms
+   car 3 [##############...........~~~~~|.........]   14.10/40.00  waiting  turns=13   cpu=1300ms
+   prev: car 1 hits debris and loses this turn
+   prev: car 1 hits debris and loses this turn
+   prev: car 2 hits debris and loses this turn
+   last: weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 hits debris and loses this turn
+
+ round 15  clock 4200   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 300 ms)
+   car 1 [#######################..~~~~~|.........]   22.50/40.00  waiting  turns=14   cpu=1400ms  <== next
+   car 2 [##################.......~~~~~|.........]   17.60/40.00  waiting  turns=14   cpu=1400ms
+   car 3 [###############..........~~~~~|.........]   15.30/40.00  waiting  turns=14   cpu=1400ms
+   prev: car 1 hits debris and loses this turn
+   prev: car 2 hits debris and loses this turn
+   prev: weather changes to clear: car speed x1.00 (hazards x1.0)
+   last: car 2 hits debris and loses this turn
+  car 3 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+
+ round 16  clock 4500   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 1500 ms)
+   car 1 [#########################~~~~~|.........]   24.50/40.00  waiting  turns=15   cpu=1500ms  <== next
+   car 2 [###################......~~~~~|.........]   19.20/40.00  waiting  turns=15   cpu=1500ms
+   car 3 [###############..........~~~~~|.........]   15.30/40.00  blocked  turns=15   cpu=1500ms
+   prev: weather changes to clear: car speed x1.00 (hazards x1.0)
+   prev: car 2 hits debris and loses this turn
+   prev: car 3 breaks down: out for this turn and the next round
+   last: weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 enters boost zone 1: speed x1.60 for 3 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+
+ round 17  clock 4700   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 1300 ms)
+   car 1 [###########################~~~|.........]   26.90/40.00  waiting  turns=16   cpu=1600ms  boost x1.60 (2)  <== next
+   car 2 [####################.....~~~~~|.........]   19.80/40.00  waiting  turns=16   cpu=1600ms  slow x0.50 (1)
+   car 3 [###############..........~~~~~|.........]   15.30/40.00  waiting  turns=15   cpu=1500ms
+   prev: car 3 breaks down: out for this turn and the next round
+   prev: weather changes to rain: car speed x0.75 (hazards x1.5)
+   prev: car 1 enters boost zone 1: speed x1.60 for 3 turns
+   last: car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 2 gets a short boost: speed x1.50 for 3 turns
+
+ round 18  clock 5000   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 1000 ms)
+   car 1 [#############################~|.........]   29.30/40.00  waiting  turns=17   cpu=1700ms  boost x1.60 (1)  <== next
+   car 2 [######################...~~~~~|.........]   21.60/40.00  waiting  turns=17   cpu=1700ms  boost x1.50 (2)
+   car 3 [################.........~~~~~|.........]   16.20/40.00  waiting  turns=16   cpu=1600ms
+   prev: weather changes to rain: car speed x0.75 (hazards x1.5)
+   prev: car 1 enters boost zone 1: speed x1.60 for 3 turns
+   prev: car 2 is damaged by debris: speed x0.50 for 2 turns
+   last: car 2 gets a short boost: speed x1.50 for 3 turns
+  car 1 enters the pits at 31.70 units, blocked for round 19
+
+ round 19  clock 5300   0/3 finished   next turn: car 2
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 700 ms)
+   car 1 [################################........]   31.70/40.00  blocked  turns=18   cpu=1800ms
+   car 2 [#######################..~~~~~|.........]   23.40/40.00  waiting  turns=18   cpu=1800ms  boost x1.50 (1)  <== next
+   car 3 [#################........~~~~~|.........]   17.10/40.00  waiting  turns=17   cpu=1700ms
+   prev: car 1 enters boost zone 1: speed x1.60 for 3 turns
+   prev: car 2 is damaged by debris: speed x0.50 for 2 turns
+   prev: car 2 gets a short boost: speed x1.50 for 3 turns
+   last: car 1 enters the pits at 31.70 units, blocked for round 19
+  car 2 enters boost zone 1: speed x1.60 for 3 turns
+
+ round 20  clock 5500   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 500 ms)
+   car 1 [################################........]   31.70/40.00  waiting  turns=18   cpu=1800ms  <== next
+   car 2 [#########################~~~~~|.........]   25.32/40.00  waiting  turns=19   cpu=1900ms  boost x1.60 (2)
+   car 3 [##################.......~~~~~|.........]   18.00/40.00  waiting  turns=18   cpu=1800ms
+   prev: car 2 is damaged by debris: speed x0.50 for 2 turns
+   prev: car 2 gets a short boost: speed x1.50 for 3 turns
+   prev: car 1 enters the pits at 31.70 units, blocked for round 19
+   last: car 2 enters boost zone 1: speed x1.60 for 3 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+
+ round 21  clock 5800   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 200 ms)
+   car 1 [#################################.......]   33.20/40.00  waiting  turns=19   cpu=1900ms  <== next
+   car 2 [###########################~~~|.........]   27.24/40.00  waiting  turns=20   cpu=2000ms  boost x1.60 (1)
+   car 3 [###################......~~~~~|.........]   19.35/40.00  waiting  turns=19   cpu=1900ms  boost x1.50 (2)
+   prev: car 2 gets a short boost: speed x1.50 for 3 turns
+   prev: car 1 enters the pits at 31.70 units, blocked for round 19
+   prev: car 2 enters boost zone 1: speed x1.60 for 3 turns
+   last: car 3 gets a short boost: speed x1.50 for 3 turns
+  car 1 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+
+ round 22  clock 6100   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: fog (speed x0.60, changes in 1400 ms)
+   car 1 [#################################.......]   33.20/40.00  waiting  turns=20   cpu=2000ms  <== next
+   car 2 [#############################~|.........]   29.16/40.00  waiting  turns=21   cpu=2100ms
+   car 3 [####################.....~~~~~|.........]   20.43/40.00  waiting  turns=20   cpu=2000ms  boost x1.50 (1)
+   prev: car 2 enters boost zone 1: speed x1.60 for 3 turns
+   prev: car 3 gets a short boost: speed x1.50 for 3 turns
+   prev: car 1 hits debris and loses this turn
+   last: weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 enters the pits at 30.12 units, blocked for round 23
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+
+ round 23  clock 6400   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: fog (speed x0.60, changes in 1100 ms)
+   car 1 [##################################......]   34.40/40.00  waiting  turns=21   cpu=2100ms  <== next
+   car 2 [##############################|.........]   30.12/40.00  blocked  turns=22   cpu=2200ms
+   car 3 [#####################....~~~~~|.........]   20.79/40.00  waiting  turns=21   cpu=2100ms  slow x0.50 (1)
+   prev: car 1 hits debris and loses this turn
+   prev: weather changes to fog: car speed x0.60 (hazards x1.2)
+   prev: car 2 enters the pits at 30.12 units, blocked for round 23
+   last: car 3 is damaged by debris: speed x0.50 for 2 turns
+
+ round 24  clock 6600   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: fog (speed x0.60, changes in 900 ms)
+   car 1 [####################################....]   35.60/40.00  waiting  turns=22   cpu=2200ms  <== next
+   car 2 [##############################|.........]   30.12/40.00  waiting  turns=22   cpu=2200ms
+   car 3 [#####################....~~~~~|.........]   21.15/40.00  waiting  turns=22   cpu=2200ms
+   prev: car 1 hits debris and loses this turn
+   prev: weather changes to fog: car speed x0.60 (hazards x1.2)
+   prev: car 2 enters the pits at 30.12 units, blocked for round 23
+   last: car 3 is damaged by debris: speed x0.50 for 2 turns
+
+ round 25  clock 6900   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: fog (speed x0.60, changes in 600 ms)
+   car 1 [#####################################...]   36.80/40.00  waiting  turns=23   cpu=2300ms  <== next
+   car 2 [###############################.........]   31.08/40.00  waiting  turns=23   cpu=2300ms
+   car 3 [######################...~~~~~|.........]   21.87/40.00  waiting  turns=23   cpu=2300ms
+   prev: car 1 hits debris and loses this turn
+   prev: weather changes to fog: car speed x0.60 (hazards x1.2)
+   prev: car 2 enters the pits at 30.12 units, blocked for round 23
+   last: car 3 is damaged by debris: speed x0.50 for 2 turns
+
+ round 26  clock 7200   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: fog (speed x0.60, changes in 300 ms)
+   car 1 [######################################..]   38.00/40.00  waiting  turns=24   cpu=2400ms  <== next
+   car 2 [################################........]   32.04/40.00  waiting  turns=24   cpu=2400ms
+   car 3 [#######################..~~~~~|.........]   22.59/40.00  waiting  turns=24   cpu=2400ms
+   prev: car 1 hits debris and loses this turn
+   prev: weather changes to fog: car speed x0.60 (hazards x1.2)
+   prev: car 2 enters the pits at 30.12 units, blocked for round 23
+   last: car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+
+ round 27  clock 7500   0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 1500 ms)
+   car 1 [#######################################.]   39.20/40.00  waiting  turns=25   cpu=2500ms  <== next
+   car 2 [#################################.......]   33.00/40.00  waiting  turns=25   cpu=2500ms
+   car 3 [#######################..~~~~~|.........]   23.31/40.00  waiting  turns=25   cpu=2500ms
+   prev: weather changes to fog: car speed x0.60 (hazards x1.2)
+   prev: car 2 enters the pits at 30.12 units, blocked for round 23
+   prev: car 3 is damaged by debris: speed x0.50 for 2 turns
+   last: weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 crossed the finish line at 40.70 units - finishing position 1
+  WINNER: car 1 is the first to finish
+
+ round 28  clock 7800   1/3 finished   next turn: car 2
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 1200 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [##################################......]   34.20/40.00  waiting  turns=26   cpu=2600ms  <== next
+   car 3 [########################.~~~~~|.........]   24.21/40.00  waiting  turns=26   cpu=2600ms
+   prev: car 3 is damaged by debris: speed x0.50 for 2 turns
+   prev: weather changes to rain: car speed x0.75 (hazards x1.5)
+   prev: car 1 crossed the finish line at 40.70 units - finishing position 1
+   last: WINNER: car 1 is the first to finish
+  car 3 enters boost zone 1: speed x1.60 for 3 turns
+
+ round 29  clock 8000   1/3 finished   next turn: car 2
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 1000 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [###################################.....]   35.40/40.00  waiting  turns=27   cpu=2700ms  <== next
+   car 3 [##########################~~~~|.........]   25.65/40.00  waiting  turns=27   cpu=2700ms  boost x1.60 (2)
+   prev: weather changes to rain: car speed x0.75 (hazards x1.5)
+   prev: car 1 crossed the finish line at 40.70 units - finishing position 1
+   prev: WINNER: car 1 is the first to finish
+   last: car 3 enters boost zone 1: speed x1.60 for 3 turns
+
+ round 30  clock 8200   1/3 finished   next turn: car 2
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 800 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [#####################################...]   36.60/40.00  waiting  turns=28   cpu=2800ms  <== next
+   car 3 [###########################~~~|.........]   27.09/40.00  waiting  turns=28   cpu=2800ms  boost x1.60 (1)
+   prev: weather changes to rain: car speed x0.75 (hazards x1.5)
+   prev: car 1 crossed the finish line at 40.70 units - finishing position 1
+   prev: WINNER: car 1 is the first to finish
+   last: car 3 enters boost zone 1: speed x1.60 for 3 turns
+
+ round 31  clock 8400   1/3 finished   next turn: car 2
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 600 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [######################################..]   37.80/40.00  waiting  turns=29   cpu=2900ms  <== next
+   car 3 [#############################~|.........]   28.53/40.00  waiting  turns=29   cpu=2900ms
+   prev: weather changes to rain: car speed x0.75 (hazards x1.5)
+   prev: car 1 crossed the finish line at 40.70 units - finishing position 1
+   prev: WINNER: car 1 is the first to finish
+   last: car 3 enters boost zone 1: speed x1.60 for 3 turns
+  car 2 breaks down: out for this turn and the next round
+
+ round 32  clock 8600   1/3 finished   next turn: car 3
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 400 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [######################################..]   37.80/40.00  blocked  turns=30   cpu=3000ms
+   car 3 [#############################~|.........]   29.43/40.00  waiting  turns=30   cpu=3000ms  <== next
+   prev: car 1 crossed the finish line at 40.70 units - finishing position 1
+   prev: WINNER: car 1 is the first to finish
+   prev: car 3 enters boost zone 1: speed x1.60 for 3 turns
+   last: car 2 breaks down: out for this turn and the next round
+  car 3 enters the pits at 30.33 units, blocked for round 33
+
+ round 33  clock 8700   1/3 finished   next turn: car 2
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 300 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [######################################..]   37.80/40.00  waiting  turns=30   cpu=3000ms  <== next
+   car 3 [##############################|.........]   30.33/40.00  blocked  turns=31   cpu=3100ms
+   prev: WINNER: car 1 is the first to finish
+   prev: car 3 enters boost zone 1: speed x1.60 for 3 turns
+   prev: car 2 breaks down: out for this turn and the next round
+   last: car 3 enters the pits at 30.33 units, blocked for round 33
+
+ round 34  clock 8800   1/3 finished   next turn: car 2
+   order: 1 -> 2 -> 3 -> 1 ...   weather: rain (speed x0.75, changes in 200 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [#######################################.]   39.00/40.00  waiting  turns=31   cpu=3100ms  <== next
+   car 3 [##############################|.........]   30.33/40.00  waiting  turns=31   cpu=3100ms
+   prev: WINNER: car 1 is the first to finish
+   prev: car 3 enters boost zone 1: speed x1.60 for 3 turns
+   prev: car 2 breaks down: out for this turn and the next round
+   last: car 3 enters the pits at 30.33 units, blocked for round 33
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+
+ round 35  clock 9000   1/3 finished   next turn: car 2
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 1500 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [########################################]   39.60/40.00  waiting  turns=32   cpu=3200ms  slow x0.50 (1)  <== next
+   car 3 [###############################.........]   31.23/40.00  waiting  turns=32   cpu=3200ms
+   prev: car 2 breaks down: out for this turn and the next round
+   prev: car 3 enters the pits at 30.33 units, blocked for round 33
+   prev: car 2 is damaged by debris: speed x0.50 for 2 turns
+   last: weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 crossed the finish line at 40.40 units - finishing position 2
+
+ round 36  clock 9200   2/3 finished   next turn: car 3
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 1300 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [########################################]   40.40/40.00  finished turns=33   cpu=3300ms
+   car 3 [################################........]   32.43/40.00  waiting  turns=33   cpu=3300ms  <== next
+   prev: car 3 enters the pits at 30.33 units, blocked for round 33
+   prev: car 2 is damaged by debris: speed x0.50 for 2 turns
+   prev: weather changes to clear: car speed x1.00 (hazards x1.0)
+   last: car 2 crossed the finish line at 40.40 units - finishing position 2
+
+ round 37  clock 9300   2/3 finished   next turn: car 3
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 1200 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [########################################]   40.40/40.00  finished turns=33   cpu=3300ms
+   car 3 [##################################......]   33.63/40.00  waiting  turns=34   cpu=3400ms  <== next
+   prev: car 3 enters the pits at 30.33 units, blocked for round 33
+   prev: car 2 is damaged by debris: speed x0.50 for 2 turns
+   prev: weather changes to clear: car speed x1.00 (hazards x1.0)
+   last: car 2 crossed the finish line at 40.40 units - finishing position 2
+  car 3 breaks down: out for this turn and the next round
+
+ round 38  clock 9400   2/3 finished   next turn: none
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 1100 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [########################################]   40.40/40.00  finished turns=33   cpu=3300ms
+   car 3 [##################################......]   33.63/40.00  blocked  turns=35   cpu=3500ms
+   prev: car 2 is damaged by debris: speed x0.50 for 2 turns
+   prev: weather changes to clear: car speed x1.00 (hazards x1.0)
+   prev: car 2 crossed the finish line at 40.40 units - finishing position 2
+   last: car 3 breaks down: out for this turn and the next round
+
+ round 39  clock 9400   2/3 finished   next turn: car 3
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 1100 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [########################################]   40.40/40.00  finished turns=33   cpu=3300ms
+   car 3 [##################################......]   33.63/40.00  waiting  turns=35   cpu=3500ms  <== next
+   prev: car 2 is damaged by debris: speed x0.50 for 2 turns
+   prev: weather changes to clear: car speed x1.00 (hazards x1.0)
+   prev: car 2 crossed the finish line at 40.40 units - finishing position 2
+   last: car 3 breaks down: out for this turn and the next round
+
+ round 40  clock 9500   2/3 finished   next turn: car 3
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 1000 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [########################################]   40.40/40.00  finished turns=33   cpu=3300ms
+   car 3 [###################################.....]   34.83/40.00  waiting  turns=36   cpu=3600ms  <== next
+   prev: car 2 is damaged by debris: speed x0.50 for 2 turns
+   prev: weather changes to clear: car speed x1.00 (hazards x1.0)
+   prev: car 2 crossed the finish line at 40.40 units - finishing position 2
+   last: car 3 breaks down: out for this turn and the next round
+
+ round 41  clock 9600   2/3 finished   next turn: car 3
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 900 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [########################################]   40.40/40.00  finished turns=33   cpu=3300ms
+   car 3 [####################################....]   36.03/40.00  waiting  turns=37   cpu=3700ms  <== next
+   prev: car 2 is damaged by debris: speed x0.50 for 2 turns
+   prev: weather changes to clear: car speed x1.00 (hazards x1.0)
+   prev: car 2 crossed the finish line at 40.40 units - finishing position 2
+   last: car 3 breaks down: out for this turn and the next round
+
+ round 42  clock 9700   2/3 finished   next turn: car 3
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 800 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [########################################]   40.40/40.00  finished turns=33   cpu=3300ms
+   car 3 [#####################################...]   37.23/40.00  waiting  turns=38   cpu=3800ms  <== next
+   prev: car 2 is damaged by debris: speed x0.50 for 2 turns
+   prev: weather changes to clear: car speed x1.00 (hazards x1.0)
+   prev: car 2 crossed the finish line at 40.40 units - finishing position 2
+   last: car 3 breaks down: out for this turn and the next round
+
+ round 43  clock 9800   2/3 finished   next turn: car 3
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 700 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [########################################]   40.40/40.00  finished turns=33   cpu=3300ms
+   car 3 [######################################..]   38.43/40.00  waiting  turns=39   cpu=3900ms  <== next
+   prev: car 2 is damaged by debris: speed x0.50 for 2 turns
+   prev: weather changes to clear: car speed x1.00 (hazards x1.0)
+   prev: car 2 crossed the finish line at 40.40 units - finishing position 2
+   last: car 3 breaks down: out for this turn and the next round
+
+ round 44  clock 9900   2/3 finished   next turn: car 3
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 600 ms)
+   car 1 [########################################]   40.70/40.00  finished turns=26   cpu=2600ms
+   car 2 [########################################]   40.40/40.00  finished turns=33   cpu=3300ms
+   car 3 [########################################]   39.63/40.00  waiting  turns=40   cpu=4000ms  <== next
+   prev: car 2 is damaged by debris: speed x0.50 for 2 turns
+   prev: weather changes to clear: car speed x1.00 (hazards x1.0)
+   prev: car 2 crossed the finish line at 40.40 units - finishing position 2
+   last: car 3 breaks down: out for this turn and the next round
+  car 3 crossed the finish line at 40.83 units - finishing position 3
+
+  all 3 car threads joined (1 weather thread), condition variables and mutex destroyed
+
+============================================================
+ Race finished - every car reached the finish line
+============================================================
+ Winner: car 1 (first to reach 40.00 units, 40.70 covered)
+
+ Finishing order
+   1. car 1  final position   40.70  turns 26   cpu 2600 ms
+   2. car 2  final position   40.40  turns 33   cpu 3300 ms
+   3. car 3  final position   40.83  turns 41   cpu 4100 ms
+
+ All cars at the end
+   car 1  position   40.70  status finished turns 26   cpu 2600 ms  boosts 1  obstacles 3  breakdowns 0  stalls 3
+   car 2  position   40.40  status finished turns 33   cpu 3300 ms  boosts 2  obstacles 4  breakdowns 1  stalls 2
+   car 3  position   40.83  status finished turns 41   cpu 4100 ms  boosts 2  obstacles 1  breakdowns 2  stalls 0
+
+ Race summary
+   rounds run       : 44
+   turns granted    : 100
+   simulated CPU    : 10000 ms total
+   weather changes  : 6 (final conditions: clear)
+   boost zones/events used : 5
+   obstacle hits    : 8 (5 of them cost a turn)
+   breakdowns       : 3
+   invariant checks : passed (0 failures)
+   invariants run   : 306 checks, 100 of them at the start of a turn
+   out-of-turn writes: 0 (checked at 100 turn ends)
+   threads joined   : 3 cars + 1 weather
+============================================================

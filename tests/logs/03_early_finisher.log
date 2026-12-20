@@ -1,0 +1,568 @@
+============================================================
+ CSE233 Operating Systems - Round-Robin Racing Game
+============================================================
+ Race configuration
+   Cars               : 4
+   Track length       : 40.00 units
+   Time quantum       : 100 ms
+   Pit-stop markers   : enabled, every 30.00 units (1 round blocked)
+   Boost zones        : every 25.0 units, 6.0 units wide, x1.60 for 3 turns
+   Track obstacles    : 8% per turn (lose the turn, or speed x0.50 for 2 turns)
+   Individual events  : 6% per turn (breakdown, or speed x1.50 for 3 turns)
+   Weather            : changes every 1500 ms of simulated time
+                        clear x1.00, rain x0.75, fog x0.60
+   Random seed        : 2026
+   Round limit        : none (run to completion)
+   Scheduler          : round-robin, one quantum per turn
+   Track snapshot     : every 1000 round(s)
+   Display            : plain text, one block per round
+
+ How the time quantum is measured
+   The quantum is simulated CPU time in milliseconds. One turn
+   gives a car exactly 100 ms of CPU time. A car whose base speed
+   is s units/second advances s * 100 / 1000 units in one turn,
+   multiplied by the weather factor and by any boost or damage
+   the car is carrying at that moment.
+
+   car   base speed        units per turn    turns to finish
+   1     40.00             4.000             10
+   2     10.00             1.000             40
+   3     8.00              0.800             50
+   4     6.00              0.600             67
+
+ Initial race state
+   car 1  position 0.00  status waiting  speed x1.00
+   car 2  position 0.00  status waiting  speed x1.00
+   car 3  position 0.00  status waiting  speed x1.00
+   car 4  position 0.00  status waiting  speed x1.00
+============================================================
+
+ Race starts: 4 cars, 40.00 units to the finish line
+
+ round 1   clock 0      0/4 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 4 -> 1 ...   weather: clear (speed x1.00, changes in 1500 ms)
+   car 1 [.........................~~~~~|.........]    0.00/40.00  waiting  turns=0    cpu=0ms  <== next
+   car 2 [.........................~~~~~|.........]    0.00/40.00  waiting  turns=0    cpu=0ms
+   car 3 [.........................~~~~~|.........]    0.00/40.00  waiting  turns=0    cpu=0ms
+   car 4 [.........................~~~~~|.........]    0.00/40.00  waiting  turns=0    cpu=0ms
+   last: race about to start
+  [round 1] scheduler grants a turn to car 1
+    [round 1] car 1 runs 100 ms  +4.00 -> 4.00  (weather x1.00, car x1.00)
+  [round 1] scheduler grants a turn to car 2
+    [round 1] car 2 runs 100 ms  +1.00 -> 1.00  (weather x1.00, car x1.00)
+  [round 1] scheduler grants a turn to car 3
+    [round 1] car 3 runs 100 ms  +0.80 -> 0.80  (weather x1.00, car x1.00)
+  [round 1] scheduler grants a turn to car 4
+    [round 1] car 4 runs 100 ms  +0.60 -> 0.60  (weather x1.00, car x1.00)
+  [round 2] scheduler grants a turn to car 1
+    [round 2] car 1 runs 100 ms  +4.00 -> 8.00  (weather x1.00, car x1.00)
+  [round 2] scheduler grants a turn to car 2
+    [round 2] car 2 runs 100 ms  +1.00 -> 2.00  (weather x1.00, car x1.00)
+  [round 2] scheduler grants a turn to car 3
+    [round 2] car 3 runs 100 ms  +0.80 -> 1.60  (weather x1.00, car x1.00)
+  [round 2] scheduler grants a turn to car 4
+    [round 2] car 4 runs 100 ms  +0.60 -> 1.20  (weather x1.00, car x1.00)
+  [round 3] scheduler grants a turn to car 1
+    [round 3] car 1 runs 100 ms  +4.00 -> 12.00  (weather x1.00, car x1.00)
+  [round 3] scheduler grants a turn to car 2
+    [round 3] car 2 runs 100 ms  +1.00 -> 3.00  (weather x1.00, car x1.00)
+  [round 3] scheduler grants a turn to car 3
+    [round 3] car 3 runs 100 ms  +0.80 -> 2.40  (weather x1.00, car x1.00)
+  [round 3] scheduler grants a turn to car 4
+    [round 3] car 4 runs 100 ms  +0.60 -> 1.80  (weather x1.00, car x1.00)
+  [round 4] scheduler grants a turn to car 1
+    [round 4] car 1 runs 100 ms  +4.00 -> 16.00  (weather x1.00, car x1.00)
+  [round 4] scheduler grants a turn to car 2
+    [round 4] car 2 runs 100 ms  +1.00 -> 4.00  (weather x1.00, car x1.00)
+  [round 4] scheduler grants a turn to car 3
+    [round 4] car 3 runs 100 ms  +0.80 -> 3.20  (weather x1.00, car x1.00)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  [round 4] scheduler grants a turn to car 4
+    [round 4] car 4 runs 100 ms  +0.45 -> 2.25  (weather x0.75, car x1.00)
+  [round 5] scheduler grants a turn to car 1
+    [round 5] car 1 runs 100 ms  +3.00 -> 19.00  (weather x0.75, car x1.00)
+  [round 5] scheduler grants a turn to car 2
+    [round 5] car 2 runs 100 ms  +0.75 -> 4.75  (weather x0.75, car x1.00)
+  [round 5] scheduler grants a turn to car 3
+    [round 5] car 3 runs 100 ms  +0.60 -> 3.80  (weather x0.75, car x1.00)
+  [round 5] scheduler grants a turn to car 4
+    [round 5] car 4 runs 100 ms  +0.45 -> 2.70  (weather x0.75, car x1.00)
+  [round 6] scheduler grants a turn to car 1
+    [round 6] car 1 runs 100 ms  +3.00 -> 22.00  (weather x0.75, car x1.00)
+  [round 6] scheduler grants a turn to car 2
+  car 2 hits debris and loses this turn
+    [round 6] car 2 runs 100 ms  +0.00 -> 4.75  (weather x0.75, car x1.00)
+  [round 6] scheduler grants a turn to car 3
+    [round 6] car 3 runs 100 ms  +0.60 -> 4.40  (weather x0.75, car x1.00)
+  [round 6] scheduler grants a turn to car 4
+    [round 6] car 4 runs 100 ms  +0.45 -> 3.15  (weather x0.75, car x1.00)
+  [round 7] scheduler grants a turn to car 1
+  car 1 hits debris and loses this turn
+    [round 7] car 1 runs 100 ms  +0.00 -> 22.00  (weather x0.75, car x1.00)
+  [round 7] scheduler grants a turn to car 2
+    [round 7] car 2 runs 100 ms  +0.75 -> 5.50  (weather x0.75, car x1.00)
+  [round 7] scheduler grants a turn to car 3
+    [round 7] car 3 runs 100 ms  +0.60 -> 5.00  (weather x0.75, car x1.00)
+  [round 7] scheduler grants a turn to car 4
+    [round 7] car 4 runs 100 ms  +0.45 -> 3.60  (weather x0.75, car x1.00)
+  [round 8] scheduler grants a turn to car 1
+  car 1 hits debris and loses this turn
+    [round 8] car 1 runs 100 ms  +0.00 -> 22.00  (weather x0.75, car x1.00)
+  [round 8] scheduler grants a turn to car 2
+    [round 8] car 2 runs 100 ms  +0.75 -> 6.25  (weather x0.75, car x1.00)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  [round 8] scheduler grants a turn to car 3
+    [round 8] car 3 runs 100 ms  +0.80 -> 5.80  (weather x1.00, car x1.00)
+  [round 8] scheduler grants a turn to car 4
+    [round 8] car 4 runs 100 ms  +0.60 -> 4.20  (weather x1.00, car x1.00)
+  [round 9] scheduler grants a turn to car 1
+  car 1 enters boost zone 1: speed x1.60 for 3 turns
+    [round 9] car 1 runs 100 ms  +6.40 -> 28.40  (weather x1.00, car x1.60)
+  [round 9] scheduler grants a turn to car 2
+    [round 9] car 2 runs 100 ms  +1.00 -> 7.25  (weather x1.00, car x1.00)
+  [round 9] scheduler grants a turn to car 3
+    [round 9] car 3 runs 100 ms  +0.80 -> 6.60  (weather x1.00, car x1.00)
+  [round 9] scheduler grants a turn to car 4
+    [round 9] car 4 runs 100 ms  +0.60 -> 4.80  (weather x1.00, car x1.00)
+  [round 10] scheduler grants a turn to car 1
+    [round 10] car 1 runs 100 ms  +6.40 -> 34.80  (weather x1.00, car x1.60)
+  car 1 enters the pits at 34.80 units, blocked for round 11
+  [round 10] scheduler grants a turn to car 2
+    [round 10] car 2 runs 100 ms  +1.00 -> 8.25  (weather x1.00, car x1.00)
+  [round 10] scheduler grants a turn to car 3
+    [round 10] car 3 runs 100 ms  +0.80 -> 7.40  (weather x1.00, car x1.00)
+  [round 10] scheduler grants a turn to car 4
+    [round 10] car 4 runs 100 ms  +0.60 -> 5.40  (weather x1.00, car x1.00)
+  [round 11] scheduler grants a turn to car 2
+  car 2 hits debris and loses this turn
+    [round 11] car 2 runs 100 ms  +0.00 -> 8.25  (weather x1.00, car x1.00)
+  [round 11] scheduler grants a turn to car 3
+    [round 11] car 3 runs 100 ms  +0.80 -> 8.20  (weather x1.00, car x1.00)
+  [round 11] scheduler grants a turn to car 4
+    [round 11] car 4 runs 100 ms  +0.60 -> 6.00  (weather x1.00, car x1.00)
+    [round 12] car 1 is ready again
+  [round 12] scheduler grants a turn to car 1
+    [round 12] car 1 runs 100 ms  +6.40 -> 41.20  (weather x1.00, car x1.60)
+  car 1 crossed the finish line at 41.20 units - finishing position 1
+  WINNER: car 1 is the first to finish
+  [round 12] scheduler grants a turn to car 2
+  car 2 breaks down: out for this turn and the next round
+    [round 12] car 2 runs 100 ms  +0.00 -> 8.25  (weather x1.00, car x1.00)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  [round 12] scheduler grants a turn to car 3
+    [round 12] car 3 runs 100 ms  +0.60 -> 8.80  (weather x0.75, car x1.00)
+  [round 12] scheduler grants a turn to car 4
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+    [round 12] car 4 runs 100 ms  +0.22 -> 6.22  (weather x0.75, car x0.50)
+  [round 13] scheduler grants a turn to car 3
+    [round 13] car 3 runs 100 ms  +0.60 -> 9.40  (weather x0.75, car x1.00)
+  [round 13] scheduler grants a turn to car 4
+  car 4 gets a short boost: speed x1.50 for 3 turns
+    [round 13] car 4 runs 100 ms  +0.67 -> 6.90  (weather x0.75, car x1.50)
+    [round 14] car 2 is ready again
+  [round 14] scheduler grants a turn to car 2
+    [round 14] car 2 runs 100 ms  +0.75 -> 9.00  (weather x0.75, car x1.00)
+  [round 14] scheduler grants a turn to car 3
+    [round 14] car 3 runs 100 ms  +0.60 -> 10.00  (weather x0.75, car x1.00)
+  [round 14] scheduler grants a turn to car 4
+    [round 14] car 4 runs 100 ms  +0.67 -> 7.57  (weather x0.75, car x1.50)
+  [round 15] scheduler grants a turn to car 2
+    [round 15] car 2 runs 100 ms  +0.75 -> 9.75  (weather x0.75, car x1.00)
+  [round 15] scheduler grants a turn to car 3
+    [round 15] car 3 runs 100 ms  +0.60 -> 10.60  (weather x0.75, car x1.00)
+  [round 15] scheduler grants a turn to car 4
+    [round 15] car 4 runs 100 ms  +0.67 -> 8.25  (weather x0.75, car x1.50)
+  [round 16] scheduler grants a turn to car 2
+    [round 16] car 2 runs 100 ms  +0.75 -> 10.50  (weather x0.75, car x1.00)
+  [round 16] scheduler grants a turn to car 3
+    [round 16] car 3 runs 100 ms  +0.60 -> 11.20  (weather x0.75, car x1.00)
+  [round 16] scheduler grants a turn to car 4
+  car 4 gets a short boost: speed x1.50 for 3 turns
+    [round 16] car 4 runs 100 ms  +0.67 -> 8.92  (weather x0.75, car x1.50)
+  [round 17] scheduler grants a turn to car 2
+  car 2 hits debris and loses this turn
+    [round 17] car 2 runs 100 ms  +0.00 -> 10.50  (weather x0.75, car x1.00)
+  [round 17] scheduler grants a turn to car 3
+    [round 17] car 3 runs 100 ms  +0.60 -> 11.80  (weather x0.75, car x1.00)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  [round 17] scheduler grants a turn to car 4
+    [round 17] car 4 runs 100 ms  +0.54 -> 9.46  (weather x0.60, car x1.50)
+  [round 18] scheduler grants a turn to car 2
+    [round 18] car 2 runs 100 ms  +0.60 -> 11.10  (weather x0.60, car x1.00)
+  [round 18] scheduler grants a turn to car 3
+    [round 18] car 3 runs 100 ms  +0.48 -> 12.28  (weather x0.60, car x1.00)
+  [round 18] scheduler grants a turn to car 4
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+    [round 18] car 4 runs 100 ms  +0.18 -> 9.64  (weather x0.60, car x0.50)
+  [round 19] scheduler grants a turn to car 2
+    [round 19] car 2 runs 100 ms  +0.60 -> 11.70  (weather x0.60, car x1.00)
+  [round 19] scheduler grants a turn to car 3
+    [round 19] car 3 runs 100 ms  +0.48 -> 12.76  (weather x0.60, car x1.00)
+  [round 19] scheduler grants a turn to car 4
+    [round 19] car 4 runs 100 ms  +0.18 -> 9.82  (weather x0.60, car x0.50)
+  [round 20] scheduler grants a turn to car 2
+    [round 20] car 2 runs 100 ms  +0.60 -> 12.30  (weather x0.60, car x1.00)
+  [round 20] scheduler grants a turn to car 3
+    [round 20] car 3 runs 100 ms  +0.48 -> 13.24  (weather x0.60, car x1.00)
+  [round 20] scheduler grants a turn to car 4
+    [round 20] car 4 runs 100 ms  +0.36 -> 10.18  (weather x0.60, car x1.00)
+  [round 21] scheduler grants a turn to car 2
+    [round 21] car 2 runs 100 ms  +0.60 -> 12.90  (weather x0.60, car x1.00)
+  [round 21] scheduler grants a turn to car 3
+    [round 21] car 3 runs 100 ms  +0.48 -> 13.72  (weather x0.60, car x1.00)
+  [round 21] scheduler grants a turn to car 4
+    [round 21] car 4 runs 100 ms  +0.36 -> 10.54  (weather x0.60, car x1.00)
+  [round 22] scheduler grants a turn to car 2
+    [round 22] car 2 runs 100 ms  +0.60 -> 13.50  (weather x0.60, car x1.00)
+  [round 22] scheduler grants a turn to car 3
+    [round 22] car 3 runs 100 ms  +0.48 -> 14.20  (weather x0.60, car x1.00)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  [round 22] scheduler grants a turn to car 4
+    [round 22] car 4 runs 100 ms  +0.45 -> 10.99  (weather x0.75, car x1.00)
+  [round 23] scheduler grants a turn to car 2
+    [round 23] car 2 runs 100 ms  +0.75 -> 14.25  (weather x0.75, car x1.00)
+  [round 23] scheduler grants a turn to car 3
+    [round 23] car 3 runs 100 ms  +0.60 -> 14.80  (weather x0.75, car x1.00)
+  [round 23] scheduler grants a turn to car 4
+    [round 23] car 4 runs 100 ms  +0.45 -> 11.44  (weather x0.75, car x1.00)
+  [round 24] scheduler grants a turn to car 2
+    [round 24] car 2 runs 100 ms  +0.75 -> 15.00  (weather x0.75, car x1.00)
+  [round 24] scheduler grants a turn to car 3
+    [round 24] car 3 runs 100 ms  +0.60 -> 15.40  (weather x0.75, car x1.00)
+  [round 24] scheduler grants a turn to car 4
+    [round 24] car 4 runs 100 ms  +0.45 -> 11.89  (weather x0.75, car x1.00)
+  [round 25] scheduler grants a turn to car 2
+    [round 25] car 2 runs 100 ms  +0.75 -> 15.75  (weather x0.75, car x1.00)
+  [round 25] scheduler grants a turn to car 3
+    [round 25] car 3 runs 100 ms  +0.60 -> 16.00  (weather x0.75, car x1.00)
+  [round 25] scheduler grants a turn to car 4
+  car 4 breaks down: out for this turn and the next round
+    [round 25] car 4 runs 100 ms  +0.00 -> 11.89  (weather x0.75, car x1.00)
+  [round 26] scheduler grants a turn to car 2
+    [round 26] car 2 runs 100 ms  +0.75 -> 16.50  (weather x0.75, car x1.00)
+  [round 26] scheduler grants a turn to car 3
+    [round 26] car 3 runs 100 ms  +0.60 -> 16.60  (weather x0.75, car x1.00)
+    [round 27] car 4 is ready again
+  [round 27] scheduler grants a turn to car 2
+    [round 27] car 2 runs 100 ms  +0.75 -> 17.25  (weather x0.75, car x1.00)
+  [round 27] scheduler grants a turn to car 3
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+    [round 27] car 3 runs 100 ms  +0.30 -> 16.90  (weather x0.75, car x0.50)
+  [round 27] scheduler grants a turn to car 4
+    [round 27] car 4 runs 100 ms  +0.45 -> 12.34  (weather x0.75, car x1.00)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  [round 28] scheduler grants a turn to car 2
+    [round 28] car 2 runs 100 ms  +1.00 -> 18.25  (weather x1.00, car x1.00)
+  [round 28] scheduler grants a turn to car 3
+    [round 28] car 3 runs 100 ms  +0.40 -> 17.30  (weather x1.00, car x0.50)
+  [round 28] scheduler grants a turn to car 4
+    [round 28] car 4 runs 100 ms  +0.60 -> 12.94  (weather x1.00, car x1.00)
+  [round 29] scheduler grants a turn to car 2
+  car 2 breaks down: out for this turn and the next round
+    [round 29] car 2 runs 100 ms  +0.00 -> 18.25  (weather x1.00, car x1.00)
+  [round 29] scheduler grants a turn to car 3
+    [round 29] car 3 runs 100 ms  +0.80 -> 18.10  (weather x1.00, car x1.00)
+  [round 29] scheduler grants a turn to car 4
+    [round 29] car 4 runs 100 ms  +0.60 -> 13.54  (weather x1.00, car x1.00)
+  [round 30] scheduler grants a turn to car 3
+    [round 30] car 3 runs 100 ms  +0.80 -> 18.90  (weather x1.00, car x1.00)
+  [round 30] scheduler grants a turn to car 4
+    [round 30] car 4 runs 100 ms  +0.60 -> 14.14  (weather x1.00, car x1.00)
+    [round 31] car 2 is ready again
+  [round 31] scheduler grants a turn to car 2
+    [round 31] car 2 runs 100 ms  +1.00 -> 19.25  (weather x1.00, car x1.00)
+  [round 31] scheduler grants a turn to car 3
+    [round 31] car 3 runs 100 ms  +0.80 -> 19.70  (weather x1.00, car x1.00)
+  [round 31] scheduler grants a turn to car 4
+    [round 31] car 4 runs 100 ms  +0.60 -> 14.74  (weather x1.00, car x1.00)
+  [round 32] scheduler grants a turn to car 2
+    [round 32] car 2 runs 100 ms  +1.00 -> 20.25  (weather x1.00, car x1.00)
+  [round 32] scheduler grants a turn to car 3
+    [round 32] car 3 runs 100 ms  +0.80 -> 20.50  (weather x1.00, car x1.00)
+  [round 32] scheduler grants a turn to car 4
+    [round 32] car 4 runs 100 ms  +0.60 -> 15.34  (weather x1.00, car x1.00)
+  [round 33] scheduler grants a turn to car 2
+    [round 33] car 2 runs 100 ms  +1.00 -> 21.25  (weather x1.00, car x1.00)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  [round 33] scheduler grants a turn to car 3
+    [round 33] car 3 runs 100 ms  +0.60 -> 21.10  (weather x0.75, car x1.00)
+  [round 33] scheduler grants a turn to car 4
+    [round 33] car 4 runs 100 ms  +0.45 -> 15.79  (weather x0.75, car x1.00)
+  [round 34] scheduler grants a turn to car 2
+    [round 34] car 2 runs 100 ms  +0.75 -> 22.00  (weather x0.75, car x1.00)
+  [round 34] scheduler grants a turn to car 3
+    [round 34] car 3 runs 100 ms  +0.60 -> 21.70  (weather x0.75, car x1.00)
+  [round 34] scheduler grants a turn to car 4
+  car 4 gets a short boost: speed x1.50 for 3 turns
+    [round 34] car 4 runs 100 ms  +0.67 -> 16.47  (weather x0.75, car x1.50)
+  [round 35] scheduler grants a turn to car 2
+    [round 35] car 2 runs 100 ms  +0.75 -> 22.75  (weather x0.75, car x1.00)
+  [round 35] scheduler grants a turn to car 3
+    [round 35] car 3 runs 100 ms  +0.60 -> 22.30  (weather x0.75, car x1.00)
+  [round 35] scheduler grants a turn to car 4
+    [round 35] car 4 runs 100 ms  +0.67 -> 17.14  (weather x0.75, car x1.50)
+  [round 36] scheduler grants a turn to car 2
+    [round 36] car 2 runs 100 ms  +0.75 -> 23.50  (weather x0.75, car x1.00)
+  [round 36] scheduler grants a turn to car 3
+    [round 36] car 3 runs 100 ms  +0.60 -> 22.90  (weather x0.75, car x1.00)
+  [round 36] scheduler grants a turn to car 4
+    [round 36] car 4 runs 100 ms  +0.67 -> 17.82  (weather x0.75, car x1.50)
+  [round 37] scheduler grants a turn to car 2
+    [round 37] car 2 runs 100 ms  +0.75 -> 24.25  (weather x0.75, car x1.00)
+  [round 37] scheduler grants a turn to car 3
+    [round 37] car 3 runs 100 ms  +0.60 -> 23.50  (weather x0.75, car x1.00)
+  [round 37] scheduler grants a turn to car 4
+  car 4 gets a short boost: speed x1.50 for 3 turns
+    [round 37] car 4 runs 100 ms  +0.67 -> 18.49  (weather x0.75, car x1.50)
+  [round 38] scheduler grants a turn to car 2
+  car 2 enters boost zone 1: speed x1.60 for 3 turns
+    [round 38] car 2 runs 100 ms  +1.20 -> 25.45  (weather x0.75, car x1.60)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  [round 38] scheduler grants a turn to car 3
+    [round 38] car 3 runs 100 ms  +0.48 -> 23.98  (weather x0.60, car x1.00)
+  [round 38] scheduler grants a turn to car 4
+    [round 38] car 4 runs 100 ms  +0.54 -> 19.03  (weather x0.60, car x1.50)
+  [round 39] scheduler grants a turn to car 2
+    [round 39] car 2 runs 100 ms  +0.96 -> 26.41  (weather x0.60, car x1.60)
+  [round 39] scheduler grants a turn to car 3
+    [round 39] car 3 runs 100 ms  +0.48 -> 24.46  (weather x0.60, car x1.00)
+  [round 39] scheduler grants a turn to car 4
+    [round 39] car 4 runs 100 ms  +0.54 -> 19.57  (weather x0.60, car x1.50)
+  [round 40] scheduler grants a turn to car 2
+    [round 40] car 2 runs 100 ms  +0.96 -> 27.37  (weather x0.60, car x1.60)
+  [round 40] scheduler grants a turn to car 3
+    [round 40] car 3 runs 100 ms  +0.48 -> 24.94  (weather x0.60, car x1.00)
+  [round 40] scheduler grants a turn to car 4
+    [round 40] car 4 runs 100 ms  +0.36 -> 19.93  (weather x0.60, car x1.00)
+  [round 41] scheduler grants a turn to car 2
+    [round 41] car 2 runs 100 ms  +0.60 -> 27.97  (weather x0.60, car x1.00)
+  [round 41] scheduler grants a turn to car 3
+  car 3 enters boost zone 1: speed x1.60 for 3 turns
+    [round 41] car 3 runs 100 ms  +0.77 -> 25.71  (weather x0.60, car x1.60)
+  [round 41] scheduler grants a turn to car 4
+    [round 41] car 4 runs 100 ms  +0.36 -> 20.29  (weather x0.60, car x1.00)
+  [round 42] scheduler grants a turn to car 2
+    [round 42] car 2 runs 100 ms  +0.60 -> 28.57  (weather x0.60, car x1.00)
+  [round 42] scheduler grants a turn to car 3
+    [round 42] car 3 runs 100 ms  +0.77 -> 26.48  (weather x0.60, car x1.60)
+  [round 42] scheduler grants a turn to car 4
+    [round 42] car 4 runs 100 ms  +0.36 -> 20.65  (weather x0.60, car x1.00)
+  [round 43] scheduler grants a turn to car 2
+  car 2 hits debris and loses this turn
+    [round 43] car 2 runs 100 ms  +0.00 -> 28.57  (weather x0.60, car x1.00)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  [round 43] scheduler grants a turn to car 3
+  car 3 gets a short boost: speed x1.50 for 3 turns
+    [round 43] car 3 runs 100 ms  +0.90 -> 27.38  (weather x0.75, car x1.50)
+  [round 43] scheduler grants a turn to car 4
+  car 4 hits debris and loses this turn
+    [round 43] car 4 runs 100 ms  +0.00 -> 20.65  (weather x0.75, car x1.00)
+  [round 44] scheduler grants a turn to car 2
+    [round 44] car 2 runs 100 ms  +0.75 -> 29.32  (weather x0.75, car x1.00)
+  [round 44] scheduler grants a turn to car 3
+    [round 44] car 3 runs 100 ms  +0.90 -> 28.28  (weather x0.75, car x1.50)
+  [round 44] scheduler grants a turn to car 4
+    [round 44] car 4 runs 100 ms  +0.45 -> 21.10  (weather x0.75, car x1.00)
+  [round 45] scheduler grants a turn to car 2
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+    [round 45] car 2 runs 100 ms  +0.38 -> 29.70  (weather x0.75, car x0.50)
+  [round 45] scheduler grants a turn to car 3
+    [round 45] car 3 runs 100 ms  +0.90 -> 29.18  (weather x0.75, car x1.50)
+  [round 45] scheduler grants a turn to car 4
+    [round 45] car 4 runs 100 ms  +0.45 -> 21.55  (weather x0.75, car x1.00)
+  [round 46] scheduler grants a turn to car 2
+    [round 46] car 2 runs 100 ms  +0.38 -> 30.07  (weather x0.75, car x0.50)
+  car 2 enters the pits at 30.07 units, blocked for round 47
+  [round 46] scheduler grants a turn to car 3
+    [round 46] car 3 runs 100 ms  +0.60 -> 29.78  (weather x0.75, car x1.00)
+  [round 46] scheduler grants a turn to car 4
+    [round 46] car 4 runs 100 ms  +0.45 -> 22.00  (weather x0.75, car x1.00)
+  [round 47] scheduler grants a turn to car 3
+    [round 47] car 3 runs 100 ms  +0.60 -> 30.38  (weather x0.75, car x1.00)
+  car 3 enters the pits at 30.38 units, blocked for round 48
+  [round 47] scheduler grants a turn to car 4
+    [round 47] car 4 runs 100 ms  +0.45 -> 22.45  (weather x0.75, car x1.00)
+    [round 48] car 2 is ready again
+  [round 48] scheduler grants a turn to car 2
+    [round 48] car 2 runs 100 ms  +0.75 -> 30.82  (weather x0.75, car x1.00)
+  [round 48] scheduler grants a turn to car 4
+    [round 48] car 4 runs 100 ms  +0.45 -> 22.90  (weather x0.75, car x1.00)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+    [round 49] car 3 is ready again
+  [round 49] scheduler grants a turn to car 2
+  car 2 gets a short boost: speed x1.50 for 3 turns
+    [round 49] car 2 runs 100 ms  +1.50 -> 32.32  (weather x1.00, car x1.50)
+  [round 49] scheduler grants a turn to car 3
+    [round 49] car 3 runs 100 ms  +0.80 -> 31.18  (weather x1.00, car x1.00)
+  [round 49] scheduler grants a turn to car 4
+    [round 49] car 4 runs 100 ms  +0.60 -> 23.50  (weather x1.00, car x1.00)
+  [round 50] scheduler grants a turn to car 2
+    [round 50] car 2 runs 100 ms  +1.50 -> 33.82  (weather x1.00, car x1.50)
+  [round 50] scheduler grants a turn to car 3
+    [round 50] car 3 runs 100 ms  +0.80 -> 31.98  (weather x1.00, car x1.00)
+  [round 50] scheduler grants a turn to car 4
+    [round 50] car 4 runs 100 ms  +0.60 -> 24.10  (weather x1.00, car x1.00)
+  [round 51] scheduler grants a turn to car 2
+    [round 51] car 2 runs 100 ms  +1.50 -> 35.32  (weather x1.00, car x1.50)
+  [round 51] scheduler grants a turn to car 3
+    [round 51] car 3 runs 100 ms  +0.80 -> 32.78  (weather x1.00, car x1.00)
+  [round 51] scheduler grants a turn to car 4
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 4 enters boost zone 1: speed x1.60 for 3 turns
+    [round 51] car 4 runs 100 ms  +0.96 -> 25.06  (weather x1.00, car x1.60)
+  [round 52] scheduler grants a turn to car 2
+    [round 52] car 2 runs 100 ms  +1.00 -> 36.32  (weather x1.00, car x1.00)
+  [round 52] scheduler grants a turn to car 3
+    [round 52] car 3 runs 100 ms  +0.80 -> 33.58  (weather x1.00, car x1.00)
+  [round 52] scheduler grants a turn to car 4
+    [round 52] car 4 runs 100 ms  +0.96 -> 26.02  (weather x1.00, car x1.60)
+  [round 53] scheduler grants a turn to car 2
+  car 2 breaks down: out for this turn and the next round
+    [round 53] car 2 runs 100 ms  +0.00 -> 36.32  (weather x1.00, car x1.00)
+  [round 53] scheduler grants a turn to car 3
+  car 3 gets a short boost: speed x1.50 for 3 turns
+    [round 53] car 3 runs 100 ms  +1.20 -> 34.78  (weather x1.00, car x1.50)
+  [round 53] scheduler grants a turn to car 4
+    [round 53] car 4 runs 100 ms  +0.96 -> 26.98  (weather x1.00, car x1.60)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  [round 54] scheduler grants a turn to car 3
+    [round 54] car 3 runs 100 ms  +0.90 -> 35.68  (weather x0.75, car x1.50)
+  [round 54] scheduler grants a turn to car 4
+    [round 54] car 4 runs 100 ms  +0.45 -> 27.43  (weather x0.75, car x1.00)
+    [round 55] car 2 is ready again
+  [round 55] scheduler grants a turn to car 2
+    [round 55] car 2 runs 100 ms  +0.75 -> 37.07  (weather x0.75, car x1.00)
+  [round 55] scheduler grants a turn to car 3
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+    [round 55] car 3 runs 100 ms  +0.30 -> 35.98  (weather x0.75, car x0.50)
+  [round 55] scheduler grants a turn to car 4
+    [round 55] car 4 runs 100 ms  +0.45 -> 27.88  (weather x0.75, car x1.00)
+  [round 56] scheduler grants a turn to car 2
+    [round 56] car 2 runs 100 ms  +0.75 -> 37.82  (weather x0.75, car x1.00)
+  [round 56] scheduler grants a turn to car 3
+    [round 56] car 3 runs 100 ms  +0.30 -> 36.28  (weather x0.75, car x0.50)
+  [round 56] scheduler grants a turn to car 4
+    [round 56] car 4 runs 100 ms  +0.45 -> 28.33  (weather x0.75, car x1.00)
+  [round 57] scheduler grants a turn to car 2
+    [round 57] car 2 runs 100 ms  +0.75 -> 38.57  (weather x0.75, car x1.00)
+  [round 57] scheduler grants a turn to car 3
+    [round 57] car 3 runs 100 ms  +0.60 -> 36.88  (weather x0.75, car x1.00)
+  [round 57] scheduler grants a turn to car 4
+    [round 57] car 4 runs 100 ms  +0.45 -> 28.78  (weather x0.75, car x1.00)
+  [round 58] scheduler grants a turn to car 2
+    [round 58] car 2 runs 100 ms  +0.75 -> 39.32  (weather x0.75, car x1.00)
+  [round 58] scheduler grants a turn to car 3
+    [round 58] car 3 runs 100 ms  +0.60 -> 37.48  (weather x0.75, car x1.00)
+  [round 58] scheduler grants a turn to car 4
+    [round 58] car 4 runs 100 ms  +0.45 -> 29.23  (weather x0.75, car x1.00)
+  [round 59] scheduler grants a turn to car 2
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+    [round 59] car 2 runs 100 ms  +0.38 -> 39.70  (weather x0.75, car x0.50)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  [round 59] scheduler grants a turn to car 3
+    [round 59] car 3 runs 100 ms  +0.48 -> 37.96  (weather x0.60, car x1.00)
+  [round 59] scheduler grants a turn to car 4
+    [round 59] car 4 runs 100 ms  +0.36 -> 29.59  (weather x0.60, car x1.00)
+  [round 60] scheduler grants a turn to car 2
+    [round 60] car 2 runs 100 ms  +0.30 -> 40.00  (weather x0.60, car x0.50)
+  [round 60] scheduler grants a turn to car 3
+    [round 60] car 3 runs 100 ms  +0.48 -> 38.44  (weather x0.60, car x1.00)
+  [round 60] scheduler grants a turn to car 4
+    [round 60] car 4 runs 100 ms  +0.36 -> 29.95  (weather x0.60, car x1.00)
+  [round 61] scheduler grants a turn to car 2
+    [round 61] car 2 runs 100 ms  +0.60 -> 40.60  (weather x0.60, car x1.00)
+  car 2 crossed the finish line at 40.60 units - finishing position 2
+  [round 61] scheduler grants a turn to car 3
+    [round 61] car 3 runs 100 ms  +0.48 -> 38.92  (weather x0.60, car x1.00)
+  [round 61] scheduler grants a turn to car 4
+    [round 61] car 4 runs 100 ms  +0.36 -> 30.31  (weather x0.60, car x1.00)
+  car 4 enters the pits at 30.31 units, blocked for round 62
+  [round 62] scheduler grants a turn to car 3
+    [round 62] car 3 runs 100 ms  +0.48 -> 39.40  (weather x0.60, car x1.00)
+    [round 63] car 4 is ready again
+  [round 63] scheduler grants a turn to car 3
+    [round 63] car 3 runs 100 ms  +0.48 -> 39.88  (weather x0.60, car x1.00)
+  [round 63] scheduler grants a turn to car 4
+    [round 63] car 4 runs 100 ms  +0.36 -> 30.67  (weather x0.60, car x1.00)
+  [round 64] scheduler grants a turn to car 3
+  car 3 hits debris and loses this turn
+    [round 64] car 3 runs 100 ms  +0.00 -> 39.88  (weather x0.60, car x1.00)
+  [round 64] scheduler grants a turn to car 4
+  car 4 gets a short boost: speed x1.50 for 3 turns
+    [round 64] car 4 runs 100 ms  +0.54 -> 31.21  (weather x0.60, car x1.50)
+  [round 65] scheduler grants a turn to car 3
+    [round 65] car 3 runs 100 ms  +0.48 -> 40.36  (weather x0.60, car x1.00)
+  car 3 crossed the finish line at 40.36 units - finishing position 3
+  [round 65] scheduler grants a turn to car 4
+    [round 65] car 4 runs 100 ms  +0.54 -> 31.75  (weather x0.60, car x1.50)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  [round 66] scheduler grants a turn to car 4
+    [round 66] car 4 runs 100 ms  +0.67 -> 32.43  (weather x0.75, car x1.50)
+  [round 67] scheduler grants a turn to car 4
+  car 4 gets a short boost: speed x1.50 for 3 turns
+    [round 67] car 4 runs 100 ms  +0.67 -> 33.10  (weather x0.75, car x1.50)
+  [round 68] scheduler grants a turn to car 4
+    [round 68] car 4 runs 100 ms  +0.67 -> 33.78  (weather x0.75, car x1.50)
+  [round 69] scheduler grants a turn to car 4
+    [round 69] car 4 runs 100 ms  +0.67 -> 34.45  (weather x0.75, car x1.50)
+  [round 70] scheduler grants a turn to car 4
+    [round 70] car 4 runs 100 ms  +0.45 -> 34.90  (weather x0.75, car x1.00)
+  [round 71] scheduler grants a turn to car 4
+    [round 71] car 4 runs 100 ms  +0.45 -> 35.35  (weather x0.75, car x1.00)
+  [round 72] scheduler grants a turn to car 4
+  car 4 gets a short boost: speed x1.50 for 3 turns
+    [round 72] car 4 runs 100 ms  +0.67 -> 36.03  (weather x0.75, car x1.50)
+  [round 73] scheduler grants a turn to car 4
+    [round 73] car 4 runs 100 ms  +0.67 -> 36.70  (weather x0.75, car x1.50)
+  [round 74] scheduler grants a turn to car 4
+  car 4 breaks down: out for this turn and the next round
+    [round 74] car 4 runs 100 ms  +0.00 -> 36.70  (weather x0.75, car x1.50)
+    [round 76] car 4 is ready again
+  [round 76] scheduler grants a turn to car 4
+  car 4 gets a short boost: speed x1.50 for 3 turns
+    [round 76] car 4 runs 100 ms  +0.67 -> 37.38  (weather x0.75, car x1.50)
+  [round 77] scheduler grants a turn to car 4
+    [round 77] car 4 runs 100 ms  +0.67 -> 38.05  (weather x0.75, car x1.50)
+  [round 78] scheduler grants a turn to car 4
+    [round 78] car 4 runs 100 ms  +0.67 -> 38.73  (weather x0.75, car x1.50)
+  [round 79] scheduler grants a turn to car 4
+    [round 79] car 4 runs 100 ms  +0.45 -> 39.18  (weather x0.75, car x1.00)
+  [round 80] scheduler grants a turn to car 4
+    [round 80] car 4 runs 100 ms  +0.45 -> 39.63  (weather x0.75, car x1.00)
+  [round 81] scheduler grants a turn to car 4
+    [round 81] car 4 runs 100 ms  +0.45 -> 40.08  (weather x0.75, car x1.00)
+  car 4 crossed the finish line at 40.08 units - finishing position 4
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+
+  all 4 car threads joined (1 weather thread), condition variables and mutex destroyed
+
+============================================================
+ Race finished - every car reached the finish line
+============================================================
+ Winner: car 1 (first to reach 40.00 units, 41.20 covered)
+
+ Finishing order
+   1. car 1  final position   41.20  turns 11   cpu 1100 ms
+   2. car 2  final position   40.60  turns 57   cpu 5700 ms
+   3. car 3  final position   40.36  turns 64   cpu 6400 ms
+   4. car 4  final position   40.08  turns 78   cpu 7800 ms
+
+ All cars at the end
+   car 1  position   41.20  status finished turns 11   cpu 1100 ms  boosts 1  obstacles 2  breakdowns 0  stalls 2
+   car 2  position   40.60  status finished turns 57   cpu 5700 ms  boosts 2  obstacles 6  breakdowns 3  stalls 4
+   car 3  position   40.36  status finished turns 64   cpu 6400 ms  boosts 3  obstacles 3  breakdowns 0  stalls 1
+   car 4  position   40.08  status finished turns 78   cpu 7800 ms  boosts 10  obstacles 3  breakdowns 2  stalls 1
+
+ Race summary
+   rounds run       : 81
+   turns granted    : 210
+   simulated CPU    : 21000 ms total
+   weather changes  : 14 (final conditions: clear)
+   boost zones/events used : 16
+   obstacle hits    : 14 (8 of them cost a turn)
+   breakdowns       : 5
+   invariant checks : passed (0 failures)
+   invariants run   : 644 checks, 210 of them at the start of a turn
+   out-of-turn writes: 0 (checked at 210 turn ends)
+   threads joined   : 4 cars + 1 weather
+============================================================

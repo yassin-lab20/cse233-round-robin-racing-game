@@ -1,0 +1,127 @@
+============================================================
+ CSE233 Operating Systems - Round-Robin Racing Game
+============================================================
+ Race configuration
+   Cars               : 3
+   Track length       : 80.00 units
+   Time quantum       : 100 ms
+   Pit-stop markers   : enabled, every 30.00 units (1 round blocked)
+   Boost zones        : disabled
+   Track obstacles    : disabled
+   Individual events  : 30% per turn (breakdown, or speed x1.50 for 3 turns)
+   Weather            : fixed at clear
+                        clear x1.00, rain x0.75, fog x0.60
+   Random seed        : 2026
+   Round limit        : none (run to completion)
+   Scheduler          : round-robin, one quantum per turn
+   Track snapshot     : every 100000 round(s)
+   Display            : plain text, one block per round
+
+ How the time quantum is measured
+   The quantum is simulated CPU time in milliseconds. One turn
+   gives a car exactly 100 ms of CPU time. A car whose base speed
+   is s units/second advances s * 100 / 1000 units in one turn,
+   multiplied by the weather factor and by any boost or damage
+   the car is carrying at that moment.
+
+   car   base speed        units per turn    turns to finish
+   1     20.00             2.000             40
+   2     16.00             1.600             50
+   3     12.00             1.200             67
+
+ Initial race state
+   car 1  position 0.00  status waiting  speed x1.00
+   car 2  position 0.00  status waiting  speed x1.00
+   car 3  position 0.00  status waiting  speed x1.00
+============================================================
+
+ Race starts: 3 cars, 80.00 units to the finish line
+
+ round 1   clock 0      0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, fixed)
+   car 1 [...............|..............|.........]    0.00/80.00  waiting  turns=0    cpu=0ms  <== next
+   car 2 [...............|..............|.........]    0.00/80.00  waiting  turns=0    cpu=0ms
+   car 3 [...............|..............|.........]    0.00/80.00  waiting  turns=0    cpu=0ms
+   last: race about to start
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 1 breaks down: out for this turn and the next round
+  car 2 breaks down: out for this turn and the next round
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 3 breaks down: out for this turn and the next round
+  car 1 breaks down: out for this turn and the next round
+  car 2 breaks down: out for this turn and the next round
+  car 3 breaks down: out for this turn and the next round
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 1 enters the pits at 30.00 units, blocked for round 18
+  car 2 breaks down: out for this turn and the next round
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 1 breaks down: out for this turn and the next round
+  car 2 enters the pits at 31.20 units, blocked for round 25
+  car 3 enters the pits at 30.00 units, blocked for round 25
+  car 1 breaks down: out for this turn and the next round
+  car 2 breaks down: out for this turn and the next round
+  car 3 breaks down: out for this turn and the next round
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 3 breaks down: out for this turn and the next round
+  car 1 enters the pits at 61.00 units, blocked for round 36
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 3 breaks down: out for this turn and the next round
+  car 2 breaks down: out for this turn and the next round
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 3 breaks down: out for this turn and the next round
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 1 crossed the finish line at 81.00 units - finishing position 1
+  WINNER: car 1 is the first to finish
+  car 2 enters the pits at 60.80 units, blocked for round 47
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 3 breaks down: out for this turn and the next round
+  car 2 breaks down: out for this turn and the next round
+  car 2 breaks down: out for this turn and the next round
+  car 3 enters the pits at 60.60 units, blocked for round 57
+  car 2 breaks down: out for this turn and the next round
+  car 2 crossed the finish line at 80.80 units - finishing position 2
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 3 breaks down: out for this turn and the next round
+  car 3 breaks down: out for this turn and the next round
+  car 3 crossed the finish line at 80.40 units - finishing position 3
+
+  all 3 car threads joined (0 weather thread), condition variables and mutex destroyed
+
+============================================================
+ Race finished - every car reached the finish line
+============================================================
+ Winner: car 1 (first to reach 80.00 units, 81.00 covered)
+
+ Finishing order
+   1. car 1  final position   81.00  turns 38   cpu 3800 ms
+   2. car 2  final position   80.80  turns 54   cpu 5400 ms
+   3. car 3  final position   80.40  turns 65   cpu 6500 ms
+
+ All cars at the end
+   car 1  position   81.00  status finished turns 38   cpu 3800 ms  boosts 6  obstacles 0  breakdowns 4  stalls 0
+   car 2  position   80.80  status finished turns 54   cpu 5400 ms  boosts 4  obstacles 0  breakdowns 8  stalls 0
+   car 3  position   80.40  status finished turns 65   cpu 6500 ms  boosts 10  obstacles 0  breakdowns 9  stalls 0
+
+ Race summary
+   rounds run       : 76
+   turns granted    : 157
+   simulated CPU    : 15700 ms total
+   weather changes  : 0 (final conditions: clear)
+   boost zones/events used : 20
+   obstacle hits    : 0 (0 of them cost a turn)
+   breakdowns       : 21
+   invariant checks : passed (0 failures)
+   invariants run   : 471 checks, 157 of them at the start of a turn
+   out-of-turn writes: 0 (checked at 157 turn ends)
+   threads joined   : 3 cars + 0 weather
+============================================================

@@ -1,0 +1,11 @@
+stability: repeated races with every extension enabled
+date: 2026-12-12 00:15:52
+compiler: gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+command: ./tests/run_stability.sh
+builds: make all ok, make tsan ok, make asan ok
+options: -n 6 -l 150 -q 30 -s 24,20,16,12,8,6 -w 200 -o 15 -e 15 -d 100000
+runs: 20 normal + 10 ThreadSanitizer + 10 AddressSanitizer = 40
+seeds: normal 1-20, ThreadSanitizer 101-110, AddressSanitizer 201-210
+per-run logs: tests/logs/stability/
+total failures: 0
+result: PASS

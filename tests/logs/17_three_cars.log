@@ -1,0 +1,105 @@
+============================================================
+ CSE233 Operating Systems - Round-Robin Racing Game
+============================================================
+ Race configuration
+   Cars               : 3
+   Track length       : 40.00 units
+   Time quantum       : 100 ms
+   Pit-stop markers   : enabled, every 30.00 units (1 round blocked)
+   Boost zones        : every 25.0 units, 6.0 units wide, x1.60 for 3 turns
+   Track obstacles    : 8% per turn (lose the turn, or speed x0.50 for 2 turns)
+   Individual events  : 6% per turn (breakdown, or speed x1.50 for 3 turns)
+   Weather            : changes every 1500 ms of simulated time
+                        clear x1.00, rain x0.75, fog x0.60
+   Random seed        : 2026
+   Round limit        : none (run to completion)
+   Scheduler          : round-robin, one quantum per turn
+   Track snapshot     : every 1000 round(s)
+   Display            : plain text, one block per round
+
+ How the time quantum is measured
+   The quantum is simulated CPU time in milliseconds. One turn
+   gives a car exactly 100 ms of CPU time. A car whose base speed
+   is s units/second advances s * 100 / 1000 units in one turn,
+   multiplied by the weather factor and by any boost or damage
+   the car is carrying at that moment.
+
+   car   base speed        units per turn    turns to finish
+   1     20.00             2.000             20
+   2     16.00             1.600             25
+   3     12.00             1.200             34
+
+ Initial race state
+   car 1  position 0.00  status waiting  speed x1.00
+   car 2  position 0.00  status waiting  speed x1.00
+   car 3  position 0.00  status waiting  speed x1.00
+============================================================
+
+ Race starts: 3 cars, 40.00 units to the finish line
+
+ round 1   clock 0      0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 1500 ms)
+   car 1 [.........................~~~~~|.........]    0.00/40.00  waiting  turns=0    cpu=0ms  <== next
+   car 2 [.........................~~~~~|.........]    0.00/40.00  waiting  turns=0    cpu=0ms
+   car 3 [.........................~~~~~|.........]    0.00/40.00  waiting  turns=0    cpu=0ms
+   last: race about to start
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 hits debris and loses this turn
+  car 1 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 hits debris and loses this turn
+  car 3 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 enters boost zone 1: speed x1.60 for 3 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 1 enters the pits at 31.70 units, blocked for round 19
+  car 2 enters boost zone 1: speed x1.60 for 3 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 1 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 enters the pits at 30.12 units, blocked for round 23
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 crossed the finish line at 40.70 units - finishing position 1
+  WINNER: car 1 is the first to finish
+  car 3 enters boost zone 1: speed x1.60 for 3 turns
+  car 2 breaks down: out for this turn and the next round
+  car 3 enters the pits at 30.33 units, blocked for round 33
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 crossed the finish line at 40.40 units - finishing position 2
+  car 3 breaks down: out for this turn and the next round
+  car 3 crossed the finish line at 40.83 units - finishing position 3
+
+  all 3 car threads joined (1 weather thread), condition variables and mutex destroyed
+
+============================================================
+ Race finished - every car reached the finish line
+============================================================
+ Winner: car 1 (first to reach 40.00 units, 40.70 covered)
+
+ Finishing order
+   1. car 1  final position   40.70  turns 26   cpu 2600 ms
+   2. car 2  final position   40.40  turns 33   cpu 3300 ms
+   3. car 3  final position   40.83  turns 41   cpu 4100 ms
+
+ All cars at the end
+   car 1  position   40.70  status finished turns 26   cpu 2600 ms  boosts 1  obstacles 3  breakdowns 0  stalls 3
+   car 2  position   40.40  status finished turns 33   cpu 3300 ms  boosts 2  obstacles 4  breakdowns 1  stalls 2
+   car 3  position   40.83  status finished turns 41   cpu 4100 ms  boosts 2  obstacles 1  breakdowns 2  stalls 0
+
+ Race summary
+   rounds run       : 44
+   turns granted    : 100
+   simulated CPU    : 10000 ms total
+   weather changes  : 6 (final conditions: clear)
+   boost zones/events used : 5
+   obstacle hits    : 8 (5 of them cost a turn)
+   breakdowns       : 3
+   invariant checks : passed (0 failures)
+   invariants run   : 306 checks, 100 of them at the start of a turn
+   out-of-turn writes: 0 (checked at 100 turn ends)
+   threads joined   : 3 cars + 1 weather
+============================================================

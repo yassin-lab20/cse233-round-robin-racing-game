@@ -1,0 +1,1963 @@
+============================================================
+ CSE233 Operating Systems - Round-Robin Racing Game
+============================================================
+ Race configuration
+   Cars               : 6
+   Track length       : 150.00 units
+   Time quantum       : 30 ms
+   Pit-stop markers   : enabled, every 30.00 units (1 round blocked)
+   Boost zones        : every 25.0 units, 6.0 units wide, x1.60 for 3 turns
+   Track obstacles    : 15% per turn (lose the turn, or speed x0.50 for 2 turns)
+   Individual events  : 15% per turn (breakdown, or speed x1.50 for 3 turns)
+   Weather            : changes every 200 ms of simulated time
+                        clear x1.00, rain x0.75, fog x0.60
+   Random seed        : 18
+   Round limit        : none (run to completion)
+   Scheduler          : round-robin, one quantum per turn
+   Track snapshot     : every 100000 round(s)
+   Display            : plain text, one block per round
+
+ How the time quantum is measured
+   The quantum is simulated CPU time in milliseconds. One turn
+   gives a car exactly 30 ms of CPU time. A car whose base speed
+   is s units/second advances s * 30 / 1000 units in one turn,
+   multiplied by the weather factor and by any boost or damage
+   the car is carrying at that moment.
+
+   car   base speed        units per turn    turns to finish
+   1     24.00             0.720             209
+   2     20.00             0.600             250
+   3     16.00             0.480             313
+   4     12.00             0.360             417
+   5     8.00              0.240             625
+   6     6.00              0.180             834
+
+ Initial race state
+   car 1  position 0.00  status waiting  speed x1.00
+   car 2  position 0.00  status waiting  speed x1.00
+   car 3  position 0.00  status waiting  speed x1.00
+   car 4  position 0.00  status waiting  speed x1.00
+   car 5  position 0.00  status waiting  speed x1.00
+   car 6  position 0.00  status waiting  speed x1.00
+============================================================
+
+ Race starts: 6 cars, 150.00 units to the finish line
+
+ round 1   clock 0      0/6 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 1 ...   weather: clear (speed x1.00, changes in 200 ms)
+   car 1 [.......~|....~~.|...~~..|..~....|~~.....]    0.00/150.00 waiting  turns=0    cpu=0ms  <== next
+   car 2 [.......~|....~~.|...~~..|..~....|~~.....]    0.00/150.00 waiting  turns=0    cpu=0ms
+   car 3 [.......~|....~~.|...~~..|..~....|~~.....]    0.00/150.00 waiting  turns=0    cpu=0ms
+   car 4 [.......~|....~~.|...~~..|..~....|~~.....]    0.00/150.00 waiting  turns=0    cpu=0ms
+   car 5 [.......~|....~~.|...~~..|..~....|~~.....]    0.00/150.00 waiting  turns=0    cpu=0ms
+   car 6 [.......~|....~~.|...~~..|..~....|~~.....]    0.00/150.00 waiting  turns=0    cpu=0ms
+   last: race about to start
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 breaks down: out for this turn and the next round
+  car 4 hits debris and loses this turn
+  car 1 breaks down: out for this turn and the next round
+  car 3 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 1 hits debris and loses this turn
+  car 2 breaks down: out for this turn and the next round
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 1 hits debris and loses this turn
+  car 4 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 5 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 3 breaks down: out for this turn and the next round
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 1 hits debris and loses this turn
+  car 3 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 breaks down: out for this turn and the next round
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 2 hits debris and loses this turn
+  car 3 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 breaks down: out for this turn and the next round
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 1 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 breaks down: out for this turn and the next round
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 1 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  car 4 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 hits debris and loses this turn
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  car 1 breaks down: out for this turn and the next round
+  car 4 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 breaks down: out for this turn and the next round
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 1 breaks down: out for this turn and the next round
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 2 breaks down: out for this turn and the next round
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 2 breaks down: out for this turn and the next round
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 1 enters boost zone 1: speed x1.60 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 hits debris and loses this turn
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  car 1 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 2 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 hits debris and loses this turn
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 1 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 breaks down: out for this turn and the next round
+  car 1 enters the pits at 30.19 units, blocked for round 63
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 4 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 2 enters boost zone 1: speed x1.60 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 1 hits debris and loses this turn
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  car 2 enters the pits at 30.10 units, blocked for round 74
+  car 3 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 breaks down: out for this turn and the next round
+  car 6 breaks down: out for this turn and the next round
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 3 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 breaks down: out for this turn and the next round
+  car 1 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 3 enters boost zone 1: speed x1.60 for 3 turns
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 breaks down: out for this turn and the next round
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 breaks down: out for this turn and the next round
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 1 hits debris and loses this turn
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 enters the pits at 30.17 units, blocked for round 91
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 1 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 breaks down: out for this turn and the next round
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 1 enters boost zone 2: speed x1.60 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 hits debris and loses this turn
+  car 4 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 6 breaks down: out for this turn and the next round
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 2 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 hits debris and loses this turn
+  car 4 enters boost zone 1: speed x1.60 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 hits debris and loses this turn
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 3 breaks down: out for this turn and the next round
+  car 4 hits debris and loses this turn
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 1 hits debris and loses this turn
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 breaks down: out for this turn and the next round
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  car 1 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 breaks down: out for this turn and the next round
+  car 3 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 breaks down: out for this turn and the next round
+  car 1 enters the pits at 60.35 units, blocked for round 121
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  car 2 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 1 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 2 enters boost zone 2: speed x1.60 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 enters the pits at 30.14 units, blocked for round 126
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 1 hits debris and loses this turn
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 3 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 breaks down: out for this turn and the next round
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 2 breaks down: out for this turn and the next round
+  car 5 breaks down: out for this turn and the next round
+  car 1 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 4 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 breaks down: out for this turn and the next round
+  car 3 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  car 1 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 breaks down: out for this turn and the next round
+  car 3 breaks down: out for this turn and the next round
+  car 4 hits debris and loses this turn
+  car 1 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 breaks down: out for this turn and the next round
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 1 breaks down: out for this turn and the next round
+  car 3 breaks down: out for this turn and the next round
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 breaks down: out for this turn and the next round
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 2 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 5 hits debris and loses this turn
+  car 1 hits debris and loses this turn
+  car 4 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 1 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 3 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 1 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 breaks down: out for this turn and the next round
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 2 enters the pits at 60.05 units, blocked for round 159
+  car 3 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  car 1 enters boost zone 3: speed x1.60 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 1 hits debris and loses this turn
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 3 enters boost zone 2: speed x1.60 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 breaks down: out for this turn and the next round
+  car 1 breaks down: out for this turn and the next round
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 1 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 breaks down: out for this turn and the next round
+  car 1 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 4 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 3 breaks down: out for this turn and the next round
+  car 4 breaks down: out for this turn and the next round
+  car 5 enters boost zone 1: speed x1.60 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 breaks down: out for this turn and the next round
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  car 5 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 1 hits debris and loses this turn
+  car 2 breaks down: out for this turn and the next round
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 hits debris and loses this turn
+  car 6 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 breaks down: out for this turn and the next round
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 1 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 2 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 1 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 breaks down: out for this turn and the next round
+  car 4 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 breaks down: out for this turn and the next round
+  car 3 enters the pits at 60.14 units, blocked for round 195
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 1 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 1 enters the pits at 90.20 units, blocked for round 197
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 hits debris and loses this turn
+  car 3 hits debris and loses this turn
+  car 5 enters the pits at 30.03 units, blocked for round 198
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 enters boost zone 3: speed x1.60 for 3 turns
+  car 4 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 3 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 breaks down: out for this turn and the next round
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 hits debris and loses this turn
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 4 hits debris and loses this turn
+  car 1 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  car 3 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  car 1 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 hits debris and loses this turn
+  car 1 enters boost zone 4: speed x1.60 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 breaks down: out for this turn and the next round
+  car 1 breaks down: out for this turn and the next round
+  car 3 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 breaks down: out for this turn and the next round
+  car 4 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 1 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 4 enters boost zone 2: speed x1.60 for 3 turns
+  car 5 breaks down: out for this turn and the next round
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 enters boost zone 1: speed x1.60 for 3 turns
+  car 4 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  car 2 enters the pits at 90.09 units, blocked for round 229
+  car 3 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 1 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 breaks down: out for this turn and the next round
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 3 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 1 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 1 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 4 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 3 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 breaks down: out for this turn and the next round
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 1 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 1 breaks down: out for this turn and the next round
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 breaks down: out for this turn and the next round
+  car 5 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 4 hits debris and loses this turn
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 enters boost zone 3: speed x1.60 for 3 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  car 2 enters boost zone 4: speed x1.60 for 3 turns
+  car 3 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 hits debris and loses this turn
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 3 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 5 hits debris and loses this turn
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 2 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  car 2 breaks down: out for this turn and the next round
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 enters the pits at 30.06 units, blocked for round 261
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 4 hits debris and loses this turn
+  car 5 breaks down: out for this turn and the next round
+  car 1 enters the pits at 121.05 units, blocked for round 264
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 hits debris and loses this turn
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  car 4 enters the pits at 60.30 units, blocked for round 267
+  car 5 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 2 hits debris and loses this turn
+  car 3 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 hits debris and loses this turn
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 1 enters boost zone 5: speed x1.60 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 breaks down: out for this turn and the next round
+  car 4 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 breaks down: out for this turn and the next round
+  car 3 hits debris and loses this turn
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 3 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 breaks down: out for this turn and the next round
+  car 3 hits debris and loses this turn
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 hits debris and loses this turn
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 1 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 4 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 breaks down: out for this turn and the next round
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 enters the pits at 90.08 units, blocked for round 309
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 2 enters the pits at 120.26 units, blocked for round 310
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 2 breaks down: out for this turn and the next round
+  car 3 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  car 1 crossed the finish line at 150.20 units - finishing position 1
+  WINNER: car 1 is the first to finish
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 2 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 breaks down: out for this turn and the next round
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 3 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 breaks down: out for this turn and the next round
+  car 3 breaks down: out for this turn and the next round
+  car 2 enters boost zone 5: speed x1.60 for 3 turns
+  car 4 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 enters boost zone 2: speed x1.60 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 enters boost zone 3: speed x1.60 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 breaks down: out for this turn and the next round
+  car 4 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 hits debris and loses this turn
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 2 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 3 enters boost zone 4: speed x1.60 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 breaks down: out for this turn and the next round
+  car 3 hits debris and loses this turn
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 2 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 2 breaks down: out for this turn and the next round
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 breaks down: out for this turn and the next round
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 2 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 hits debris and loses this turn
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 3 breaks down: out for this turn and the next round
+  car 4 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 breaks down: out for this turn and the next round
+  car 5 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 breaks down: out for this turn and the next round
+  car 2 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 3 hits debris and loses this turn
+  car 4 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 3 hits debris and loses this turn
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 5 enters the pits at 60.03 units, blocked for round 381
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 breaks down: out for this turn and the next round
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 2 breaks down: out for this turn and the next round
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 3 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 2 breaks down: out for this turn and the next round
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 4 enters the pits at 90.02 units, blocked for round 392
+  car 5 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 4 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  car 2 breaks down: out for this turn and the next round
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 breaks down: out for this turn and the next round
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 2 crossed the finish line at 150.26 units - finishing position 2
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 5 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 breaks down: out for this turn and the next round
+  car 3 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 3 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 breaks down: out for this turn and the next round
+  car 3 enters the pits at 120.06 units, blocked for round 414
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 hits debris and loses this turn
+  car 3 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 3 breaks down: out for this turn and the next round
+  car 4 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 3 hits debris and loses this turn
+  car 4 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 3 hits debris and loses this turn
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 breaks down: out for this turn and the next round
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  car 4 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 enters boost zone 5: speed x1.60 for 3 turns
+  car 5 breaks down: out for this turn and the next round
+  car 4 enters boost zone 4: speed x1.60 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 6 breaks down: out for this turn and the next round
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 3 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 enters boost zone 2: speed x1.60 for 3 turns
+  car 4 breaks down: out for this turn and the next round
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  car 3 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 breaks down: out for this turn and the next round
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 3 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 breaks down: out for this turn and the next round
+  car 3 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 breaks down: out for this turn and the next round
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 hits debris and loses this turn
+  car 5 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  car 3 breaks down: out for this turn and the next round
+  car 4 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 breaks down: out for this turn and the next round
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 breaks down: out for this turn and the next round
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 3 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 5 breaks down: out for this turn and the next round
+  car 3 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 breaks down: out for this turn and the next round
+  car 5 breaks down: out for this turn and the next round
+  car 4 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 breaks down: out for this turn and the next round
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 enters boost zone 3: speed x1.60 for 3 turns
+  car 5 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 crossed the finish line at 150.01 units - finishing position 3
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 4 breaks down: out for this turn and the next round
+  car 5 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 enters the pits at 120.11 units, blocked for round 517
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  car 4 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 4 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 breaks down: out for this turn and the next round
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 6 enters the pits at 60.15 units, blocked for round 538
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 breaks down: out for this turn and the next round
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 4 enters boost zone 5: speed x1.60 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 breaks down: out for this turn and the next round
+  car 4 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 breaks down: out for this turn and the next round
+  car 5 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 5 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 hits debris and loses this turn
+  car 6 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 4 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 4 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 breaks down: out for this turn and the next round
+  car 5 enters the pits at 90.08 units, blocked for round 604
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 hits debris and loses this turn
+  car 6 breaks down: out for this turn and the next round
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 hits debris and loses this turn
+  car 6 breaks down: out for this turn and the next round
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 5 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 breaks down: out for this turn and the next round
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 breaks down: out for this turn and the next round
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  car 5 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 4 crossed the finish line at 150.28 units - finishing position 4
+  car 5 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  car 5 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 enters boost zone 3: speed x1.60 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 breaks down: out for this turn and the next round
+  car 5 hits debris and loses this turn
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 breaks down: out for this turn and the next round
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 enters boost zone 4: speed x1.60 for 3 turns
+  car 6 breaks down: out for this turn and the next round
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 breaks down: out for this turn and the next round
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 breaks down: out for this turn and the next round
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  car 5 breaks down: out for this turn and the next round
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 5 hits debris and loses this turn
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 breaks down: out for this turn and the next round
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 5 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 5 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 breaks down: out for this turn and the next round
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  car 5 breaks down: out for this turn and the next round
+  car 6 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 breaks down: out for this turn and the next round
+  car 5 breaks down: out for this turn and the next round
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 breaks down: out for this turn and the next round
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 6 enters the pits at 90.01 units, blocked for round 793
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  car 6 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 enters the pits at 120.03 units, blocked for round 821
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 breaks down: out for this turn and the next round
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 5 enters boost zone 5: speed x1.60 for 3 turns
+  car 6 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 breaks down: out for this turn and the next round
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 breaks down: out for this turn and the next round
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 enters boost zone 4: speed x1.60 for 3 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 breaks down: out for this turn and the next round
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  car 5 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  car 5 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 5 hits debris and loses this turn
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 5 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  car 5 hits debris and loses this turn
+  car 5 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  car 5 hits debris and loses this turn
+  car 6 breaks down: out for this turn and the next round
+  car 5 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 hits debris and loses this turn
+  car 6 breaks down: out for this turn and the next round
+  car 5 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 5 breaks down: out for this turn and the next round
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 breaks down: out for this turn and the next round
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 5 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  car 5 hits debris and loses this turn
+  car 5 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 5 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 5 hits debris and loses this turn
+  car 5 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 hits debris and loses this turn
+  car 6 breaks down: out for this turn and the next round
+  car 5 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 5 crossed the finish line at 150.14 units - finishing position 5
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 6 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 breaks down: out for this turn and the next round
+  car 6 breaks down: out for this turn and the next round
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 enters the pits at 120.06 units, blocked for round 1064
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 enters boost zone 5: speed x1.60 for 3 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 6 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 breaks down: out for this turn and the next round
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 6 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 breaks down: out for this turn and the next round
+  car 6 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 hits debris and loses this turn
+  car 6 hits debris and loses this turn
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 gets a short boost: speed x1.50 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  car 6 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 6 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 6 crossed the finish line at 150.11 units - finishing position 6
+
+  all 6 car threads joined (1 weather thread), condition variables and mutex destroyed
+
+============================================================
+ Race finished - every car reached the finish line
+============================================================
+ Winner: car 1 (first to reach 150.00 units, 150.20 covered)
+
+ Finishing order
+   1. car 1  final position  150.20  turns 291  cpu 8730 ms
+   2. car 2  final position  150.26  turns 364  cpu 10920 ms
+   3. car 3  final position  150.01  turns 469  cpu 14070 ms
+   4. car 4  final position  150.28  turns 613  cpu 18390 ms
+   5. car 5  final position  150.14  turns 944  cpu 28320 ms
+   6. car 6  final position  150.11  turns 1242 cpu 37260 ms
+
+ All cars at the end
+   car 1  position  150.20  status finished turns 291  cpu 8730 ms  boosts 30  obstacles 49  breakdowns 20  stalls 26
+   car 2  position  150.26  status finished turns 364  cpu 10920 ms  boosts 20  obstacles 48  breakdowns 35  stalls 22
+   car 3  position  150.01  status finished turns 469  cpu 14070 ms  boosts 38  obstacles 93  breakdowns 37  stalls 41
+   car 4  position  150.28  status finished turns 613  cpu 18390 ms  boosts 40  obstacles 108  breakdowns 36  stalls 52
+   car 5  position  150.14  status finished turns 944  cpu 28320 ms  boosts 67  obstacles 174  breakdowns 68  stalls 96
+   car 6  position  150.11  status finished turns 1242 cpu 37260 ms  boosts 92  obstacles 244  breakdowns 82  stalls 121
+
+ Race summary
+   rounds run       : 1328
+   turns granted    : 3923
+   simulated CPU    : 117690 ms total
+   weather changes  : 560 (final conditions: clear)
+   boost zones/events used : 287
+   obstacle hits    : 716 (358 of them cost a turn)
+   breakdowns       : 278
+   invariant checks : passed (0 failures)
+   invariants run   : 12329 checks, 3923 of them at the start of a turn
+   out-of-turn writes: 0 (checked at 3923 turn ends)
+   threads joined   : 6 cars + 1 weather
+============================================================

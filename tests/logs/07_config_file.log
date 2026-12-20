@@ -1,0 +1,229 @@
+============================================================
+ CSE233 Operating Systems - Round-Robin Racing Game
+============================================================
+ Race configuration
+   Cars               : 4
+   Track length       : 80.00 units
+   Time quantum       : 50 ms
+   Pit-stop markers   : disabled
+   Boost zones        : every 25.0 units, 6.0 units wide, x1.60 for 3 turns
+   Track obstacles    : 8% per turn (lose the turn, or speed x0.50 for 2 turns)
+   Individual events  : 6% per turn (breakdown, or speed x1.50 for 3 turns)
+   Weather            : changes every 1500 ms of simulated time
+                        clear x1.00, rain x0.75, fog x0.60
+   Random seed        : 2026
+   Round limit        : none (run to completion)
+   Scheduler          : round-robin, one quantum per turn
+   Track snapshot     : every 1000 round(s)
+   Display            : plain text, one block per round
+
+ How the time quantum is measured
+   The quantum is simulated CPU time in milliseconds. One turn
+   gives a car exactly 50 ms of CPU time. A car whose base speed
+   is s units/second advances s * 50 / 1000 units in one turn,
+   multiplied by the weather factor and by any boost or damage
+   the car is carrying at that moment.
+
+   car   base speed        units per turn    turns to finish
+   1     20.00             1.000             80
+   2     16.00             0.800             100
+   3     12.00             0.600             134
+   4     8.00              0.400             200
+
+ Initial race state
+   car 1  position 0.00  status waiting  speed x1.00
+   car 2  position 0.00  status waiting  speed x1.00
+   car 3  position 0.00  status waiting  speed x1.00
+   car 4  position 0.00  status waiting  speed x1.00
+============================================================
+
+ Race starts: 4 cars, 80.00 units to the finish line
+
+ round 1   clock 0      0/4 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 4 -> 1 ...   weather: clear (speed x1.00, changes in 1500 ms)
+   car 1 [............~~~..........~~~.........~~~]    0.00/80.00  waiting  turns=0    cpu=0ms  <== next
+   car 2 [............~~~..........~~~.........~~~]    0.00/80.00  waiting  turns=0    cpu=0ms
+   car 3 [............~~~..........~~~.........~~~]    0.00/80.00  waiting  turns=0    cpu=0ms
+   car 4 [............~~~..........~~~.........~~~]    0.00/80.00  waiting  turns=0    cpu=0ms
+   last: race about to start
+  car 2 breaks down: out for this turn and the next round
+  car 1 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 hits debris and loses this turn
+  car 2 breaks down: out for this turn and the next round
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 2 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 1 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 3 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 1 enters boost zone 1: speed x1.60 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 4 breaks down: out for this turn and the next round
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 2 breaks down: out for this turn and the next round
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 1 breaks down: out for this turn and the next round
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 3 hits debris and loses this turn
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 1 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 2 enters boost zone 1: speed x1.60 for 3 turns
+  car 1 hits debris and loses this turn
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 1 breaks down: out for this turn and the next round
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 3 enters boost zone 1: speed x1.60 for 3 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 1 breaks down: out for this turn and the next round
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 1 hits debris and loses this turn
+  car 4 hits debris and loses this turn
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 1 enters boost zone 2: speed x1.60 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 1 hits debris and loses this turn
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  car 1 is damaged by debris: speed x0.50 for 2 turns
+  car 2 breaks down: out for this turn and the next round
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 enters boost zone 1: speed x1.60 for 3 turns
+  car 3 hits debris and loses this turn
+  car 3 hits debris and loses this turn
+  car 4 hits debris and loses this turn
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 gets a short boost: speed x1.50 for 3 turns
+  car 2 enters boost zone 2: speed x1.60 for 3 turns
+  car 4 hits debris and loses this turn
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  car 1 hits debris and loses this turn
+  car 3 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  car 1 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 1 enters boost zone 3: speed x1.60 for 3 turns
+  car 1 hits debris and loses this turn
+  car 1 hits debris and loses this turn
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 4 breaks down: out for this turn and the next round
+  car 1 crossed the finish line at 80.32 units - finishing position 1
+  WINNER: car 1 is the first to finish
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 enters boost zone 2: speed x1.60 for 3 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 3 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  car 2 breaks down: out for this turn and the next round
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 3 gets a short boost: speed x1.50 for 3 turns
+  car 2 hits debris and loses this turn
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 2 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 breaks down: out for this turn and the next round
+  car 2 enters boost zone 3: speed x1.60 for 3 turns
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 2 breaks down: out for this turn and the next round
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 2 crossed the finish line at 80.14 units - finishing position 2
+  car 4 breaks down: out for this turn and the next round
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 3 breaks down: out for this turn and the next round
+  car 4 enters boost zone 2: speed x1.60 for 3 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 3 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+  car 3 enters boost zone 3: speed x1.60 for 3 turns
+  car 4 hits debris and loses this turn
+  car 4 hits debris and loses this turn
+  car 3 crossed the finish line at 80.08 units - finishing position 3
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+  car 4 breaks down: out for this turn and the next round
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 4 hits debris and loses this turn
+  car 4 hits debris and loses this turn
+  car 4 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 4 breaks down: out for this turn and the next round
+  car 4 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 4 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 hits debris and loses this turn
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 4 gets a short boost: speed x1.50 for 3 turns
+  car 4 enters boost zone 3: speed x1.60 for 3 turns
+  car 4 hits debris and loses this turn
+  car 4 is damaged by debris: speed x0.50 for 2 turns
+  car 4 crossed the finish line at 80.16 units - finishing position 4
+
+  all 4 car threads joined (1 weather thread), condition variables and mutex destroyed
+
+============================================================
+ Race finished - every car reached the finish line
+============================================================
+ Winner: car 1 (first to reach 80.00 units, 80.32 covered)
+
+ Finishing order
+   1. car 1  final position   80.32  turns 104  cpu 5200 ms
+   2. car 2  final position   80.14  turns 138  cpu 6900 ms
+   3. car 3  final position   80.08  turns 177  cpu 8850 ms
+   4. car 4  final position   80.16  turns 264  cpu 13200 ms
+
+ All cars at the end
+   car 1  position   80.32  status finished turns 104  cpu 5200 ms  boosts 6  obstacles 12  breakdowns 3  stalls 10
+   car 2  position   80.14  status finished turns 138  cpu 6900 ms  boosts 7  obstacles 16  breakdowns 6  stalls 7
+   car 3  position   80.08  status finished turns 177  cpu 8850 ms  boosts 5  obstacles 12  breakdowns 3  stalls 6
+   car 4  position   80.16  status finished turns 264  cpu 13200 ms  boosts 18  obstacles 28  breakdowns 5  stalls 17
+
+ Race summary
+   rounds run       : 269
+   turns granted    : 683
+   simulated CPU    : 34150 ms total
+   weather changes  : 22 (final conditions: rain)
+   boost zones/events used : 36
+   obstacle hits    : 68 (40 of them cost a turn)
+   breakdowns       : 17
+   invariant checks : passed (0 failures)
+   invariants run   : 2071 checks, 683 of them at the start of a turn
+   out-of-turn writes: 0 (checked at 683 turn ends)
+   threads joined   : 4 cars + 1 weather
+============================================================

@@ -1,0 +1,113 @@
+============================================================
+ CSE233 Operating Systems - Round-Robin Racing Game
+============================================================
+ Race configuration
+   Cars               : 3
+   Track length       : 120.00 units
+   Time quantum       : 1000 ms
+   Pit-stop markers   : disabled
+   Boost zones        : every 25.0 units, 6.0 units wide, x1.60 for 3 turns
+   Track obstacles    : disabled
+   Individual events  : disabled
+   Weather            : fixed at clear
+                        clear x1.00, rain x0.75, fog x0.60
+   Random seed        : 2026
+   Round limit        : none (run to completion)
+   Scheduler          : round-robin, one quantum per turn
+   Track snapshot     : every 100000 round(s)
+   Display            : plain text, one block per round
+
+ How the time quantum is measured
+   The quantum is simulated CPU time in milliseconds. One turn
+   gives a car exactly 1000 ms of CPU time. A car whose base speed
+   is s units/second advances s * 1000 / 1000 units in one turn,
+   multiplied by the weather factor and by any boost or damage
+   the car is carrying at that moment.
+
+   car   base speed        units per turn    turns to finish
+   1     24.00             24.000            5
+   2     24.00             24.000            5
+   3     24.00             24.000            5
+
+ Initial race state
+   car 1  position 0.00  status waiting  speed x1.00
+   car 2  position 0.00  status waiting  speed x1.00
+   car 3  position 0.00  status waiting  speed x1.00
+============================================================
+
+ Race starts: 3 cars, 120.00 units to the finish line
+
+ round 1   clock 0      0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, fixed)
+   car 1 [........~~.......~~......~~......~~.....]    0.00/120.00 waiting  turns=0    cpu=0ms  <== next
+   car 2 [........~~.......~~......~~......~~.....]    0.00/120.00 waiting  turns=0    cpu=0ms
+   car 3 [........~~.......~~......~~......~~.....]    0.00/120.00 waiting  turns=0    cpu=0ms
+   last: race about to start
+  [round 1] scheduler grants a turn to car 1
+    [round 1] car 1 runs 1000 ms  +24.00 -> 24.00  (weather x1.00, car x1.00)
+  [round 1] scheduler grants a turn to car 2
+    [round 1] car 2 runs 1000 ms  +24.00 -> 24.00  (weather x1.00, car x1.00)
+  [round 1] scheduler grants a turn to car 3
+    [round 1] car 3 runs 1000 ms  +24.00 -> 24.00  (weather x1.00, car x1.00)
+  [round 2] scheduler grants a turn to car 1
+  car 1 enters boost zone 1: speed x1.60 for 3 turns
+    [round 2] car 1 runs 1000 ms  +38.40 -> 62.40  (weather x1.00, car x1.60)
+  [round 2] scheduler grants a turn to car 2
+  car 2 enters boost zone 1: speed x1.60 for 3 turns
+    [round 2] car 2 runs 1000 ms  +38.40 -> 62.40  (weather x1.00, car x1.60)
+  [round 2] scheduler grants a turn to car 3
+  car 3 enters boost zone 1: speed x1.60 for 3 turns
+    [round 2] car 3 runs 1000 ms  +38.40 -> 62.40  (weather x1.00, car x1.60)
+  [round 3] scheduler grants a turn to car 1
+  car 1 enters boost zone 3: speed x1.60 for 3 turns
+    [round 3] car 1 runs 1000 ms  +38.40 -> 100.80  (weather x1.00, car x1.60)
+  [round 3] scheduler grants a turn to car 2
+  car 2 enters boost zone 3: speed x1.60 for 3 turns
+    [round 3] car 2 runs 1000 ms  +38.40 -> 100.80  (weather x1.00, car x1.60)
+  [round 3] scheduler grants a turn to car 3
+  car 3 enters boost zone 3: speed x1.60 for 3 turns
+    [round 3] car 3 runs 1000 ms  +38.40 -> 100.80  (weather x1.00, car x1.60)
+  [round 4] scheduler grants a turn to car 1
+  car 1 enters boost zone 4: speed x1.60 for 3 turns
+    [round 4] car 1 runs 1000 ms  +38.40 -> 139.20  (weather x1.00, car x1.60)
+  car 1 crossed the finish line at 139.20 units - finishing position 1
+  WINNER: car 1 is the first to finish
+  [round 4] scheduler grants a turn to car 2
+  car 2 enters boost zone 4: speed x1.60 for 3 turns
+    [round 4] car 2 runs 1000 ms  +38.40 -> 139.20  (weather x1.00, car x1.60)
+  car 2 crossed the finish line at 139.20 units - finishing position 2
+  [round 4] scheduler grants a turn to car 3
+  car 3 enters boost zone 4: speed x1.60 for 3 turns
+    [round 4] car 3 runs 1000 ms  +38.40 -> 139.20  (weather x1.00, car x1.60)
+  car 3 crossed the finish line at 139.20 units - finishing position 3
+
+  all 3 car threads joined (0 weather thread), condition variables and mutex destroyed
+
+============================================================
+ Race finished - every car reached the finish line
+============================================================
+ Winner: car 1 (first to reach 120.00 units, 139.20 covered)
+
+ Finishing order
+   1. car 1  final position  139.20  turns 4    cpu 4000 ms
+   2. car 2  final position  139.20  turns 4    cpu 4000 ms
+   3. car 3  final position  139.20  turns 4    cpu 4000 ms
+
+ All cars at the end
+   car 1  position  139.20  status finished turns 4    cpu 4000 ms  boosts 3  obstacles 0  breakdowns 0  stalls 0
+   car 2  position  139.20  status finished turns 4    cpu 4000 ms  boosts 3  obstacles 0  breakdowns 0  stalls 0
+   car 3  position  139.20  status finished turns 4    cpu 4000 ms  boosts 3  obstacles 0  breakdowns 0  stalls 0
+
+ Race summary
+   rounds run       : 4
+   turns granted    : 12
+   simulated CPU    : 12000 ms total
+   weather changes  : 0 (final conditions: clear)
+   boost zones/events used : 9
+   obstacle hits    : 0 (0 of them cost a turn)
+   breakdowns       : 0
+   invariant checks : passed (0 failures)
+   invariants run   : 36 checks, 12 of them at the start of a turn
+   out-of-turn writes: 0 (checked at 12 turn ends)
+   threads joined   : 3 cars + 0 weather
+============================================================

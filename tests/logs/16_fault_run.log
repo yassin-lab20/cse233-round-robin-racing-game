@@ -1,0 +1,396 @@
+============================================================
+ CSE233 Operating Systems - Round-Robin Racing Game
+============================================================
+ Race configuration
+   Cars               : 3
+   Track length       : 40.00 units
+   Time quantum       : 100 ms
+   Pit-stop markers   : enabled, every 30.00 units (1 round blocked)
+   Boost zones        : every 25.0 units, 6.0 units wide, x1.60 for 3 turns
+   Track obstacles    : 8% per turn (lose the turn, or speed x0.50 for 2 turns)
+   Individual events  : 6% per turn (breakdown, or speed x1.50 for 3 turns)
+   Weather            : changes every 1500 ms of simulated time
+                        clear x1.00, rain x0.75, fog x0.60
+   Random seed        : 2026
+   Round limit        : none (run to completion)
+   Scheduler          : round-robin, one quantum per turn
+   Track snapshot     : every 1000 round(s)
+   Display            : plain text, one block per round
+
+ How the time quantum is measured
+   The quantum is simulated CPU time in milliseconds. One turn
+   gives a car exactly 100 ms of CPU time. A car whose base speed
+   is s units/second advances s * 100 / 1000 units in one turn,
+   multiplied by the weather factor and by any boost or damage
+   the car is carrying at that moment.
+
+   car   base speed        units per turn    turns to finish
+   1     20.00             2.000             20
+   2     16.00             1.600             25
+   3     12.00             1.200             34
+
+ Initial race state
+   car 1  position 0.00  status waiting  speed x1.00
+   car 2  position 0.00  status waiting  speed x1.00
+   car 3  position 0.00  status waiting  speed x1.00
+============================================================
+
+ Race starts: 3 cars, 40.00 units to the finish line
+
+ round 1   clock 0      0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 1500 ms)
+   car 1 [.........................~~~~~|.........]    0.00/40.00  waiting  turns=0    cpu=0ms  <== next
+   car 2 [.........................~~~~~|.........]    0.00/40.00  waiting  turns=0    cpu=0ms
+   car 3 [.........................~~~~~|.........]    0.00/40.00  waiting  turns=0    cpu=0ms
+   last: race about to start
+INVARIANT (out-of-turn write): car 2 moved from 0.000 to 1.000 while car 1 held the turn
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+INVARIANT (weather update): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+  car 2 hits debris and loses this turn
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+  car 3 hits debris and loses this turn
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+  car 3 hits debris and loses this turn
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+INVARIANT (weather update): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+  car 2 enters boost zone 1: speed x1.60 for 3 turns
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+  car 2 enters the pits at 31.48 units, blocked for round 21
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+  car 3 hits debris and loses this turn
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+  car 2 breaks down: out for this turn and the next round
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+INVARIANT (weather update): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+  car 3 gets a short boost: speed x1.50 for 3 turns
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+  car 3 enters boost zone 1: speed x1.60 for 3 turns
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 2
+INVARIANT (turn start): 2 cars running at the same time
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 2 crossed the finish line at 40.88 units - finishing position 1
+  WINNER: car 2 is the first to finish
+INVARIANT (end of turn): car 1 is running but current car is 2
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+  car 3 hits debris and loses this turn
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+  car 3 enters the pits at 30.12 units, blocked for round 32
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+INVARIANT (weather update): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+  car 3 is damaged by debris: speed x0.50 for 2 turns
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+INVARIANT (turn start): car 1 is running but current car is 3
+INVARIANT (turn start): 2 cars running at the same time
+  car 3 crossed the finish line at 40.20 units - finishing position 2
+INVARIANT (end of turn): car 1 is running but current car is 3
+INVARIANT (after turn): car 1 is running but current car is -1
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+INVARIANT (weather update): car 1 is running but current car is -1
+scheduler: no eligible car and none blocked - stopping
+
+  all 3 car threads joined (1 weather thread), condition variables and mutex destroyed
+
+============================================================
+ Race stopped - not every car reached the finish line
+============================================================
+ Winner: car 2 (first to reach 40.00 units, 40.88 covered)
+
+ Finishing order
+   1. car 2  final position   40.88  turns 28   cpu 2800 ms
+   2. car 3  final position   40.20  turns 46   cpu 4600 ms
+
+ All cars at the end
+   car 1  position    2.00  status running  turns 1    cpu 100 ms  boosts 0  obstacles 0  breakdowns 0  stalls 0
+   car 2  position   40.88  status finished turns 28   cpu 2800 ms  boosts 2  obstacles 1  breakdowns 1  stalls 1
+   car 3  position   40.20  status finished turns 46   cpu 4600 ms  boosts 2  obstacles 6  breakdowns 0  stalls 4
+
+ Race summary
+   rounds run       : 48
+   turns granted    : 75
+   simulated CPU    : 7500 ms total
+   weather changes  : 5 (final conditions: rain)
+   boost zones/events used : 4
+   obstacle hits    : 7 (5 of them cost a turn)
+   breakdowns       : 1
+   invariant checks : FAILED (298 failures)
+   invariants run   : 230 checks, 75 of them at the start of a turn
+   out-of-turn writes: 1 (checked at 75 turn ends)
+   threads joined   : 3 cars + 1 weather
+============================================================

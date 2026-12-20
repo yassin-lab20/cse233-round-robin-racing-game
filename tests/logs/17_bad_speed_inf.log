@@ -1,0 +1,1 @@
+error: speeds must be finite positive numbers in units/second (got 'inf,1,1')

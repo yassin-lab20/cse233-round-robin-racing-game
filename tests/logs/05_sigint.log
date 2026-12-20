@@ -1,0 +1,86 @@
+============================================================
+ CSE233 Operating Systems - Round-Robin Racing Game
+============================================================
+ Race configuration
+   Cars               : 3
+   Track length       : 100000.00 units
+   Time quantum       : 100 ms
+   Pit-stop markers   : enabled, every 30.00 units (1 round blocked)
+   Boost zones        : every 25.0 units, 6.0 units wide, x1.60 for 3 turns
+   Track obstacles    : 8% per turn (lose the turn, or speed x0.50 for 2 turns)
+   Individual events  : 6% per turn (breakdown, or speed x1.50 for 3 turns)
+   Weather            : changes every 1500 ms of simulated time
+                        clear x1.00, rain x0.75, fog x0.60
+   Random seed        : 2026
+   Round limit        : none (run to completion)
+   Scheduler          : round-robin, one quantum per turn
+   Track snapshot     : every 100000 round(s)
+   Display            : plain text, one block per round
+
+ How the time quantum is measured
+   The quantum is simulated CPU time in milliseconds. One turn
+   gives a car exactly 100 ms of CPU time. A car whose base speed
+   is s units/second advances s * 100 / 1000 units in one turn,
+   multiplied by the weather factor and by any boost or damage
+   the car is carrying at that moment.
+
+   car   base speed        units per turn    turns to finish
+   1     1.00              0.100             1000000
+   2     1.00              0.100             1000000
+   3     1.00              0.100             1000000
+
+ Initial race state
+   car 1  position 0.00  status waiting  speed x1.00
+   car 2  position 0.00  status waiting  speed x1.00
+   car 3  position 0.00  status waiting  speed x1.00
+============================================================
+
+ Race starts: 3 cars, 100000.00 units to the finish line
+
+ round 1   clock 0      0/3 finished   next turn: car 1
+   order: 1 -> 2 -> 3 -> 1 ...   weather: clear (speed x1.00, changes in 1500 ms)
+   car 1 [||||||||||||||||||||||||||||||||||||||||]    0.00/100000.00 waiting  turns=0    cpu=0ms  <== next
+   car 2 [||||||||||||||||||||||||||||||||||||||||]    0.00/100000.00 waiting  turns=0    cpu=0ms
+   car 3 [||||||||||||||||||||||||||||||||||||||||]    0.00/100000.00 waiting  turns=0    cpu=0ms
+   last: race about to start
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 1 hits debris and loses this turn
+  car 1 hits debris and loses this turn
+  car 2 hits debris and loses this turn
+  weather changes to clear: car speed x1.00 (hazards x1.0)
+  car 2 hits debris and loses this turn
+  car 3 breaks down: out for this turn and the next round
+  weather changes to rain: car speed x0.75 (hazards x1.5)
+  car 2 is damaged by debris: speed x0.50 for 2 turns
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 2 gets a short boost: speed x1.50 for 3 turns
+  car 3 hits debris and loses this turn
+  weather changes to fog: car speed x0.60 (hazards x1.2)
+
+  !!! SIGINT received - stopping the race !!!
+
+  all 3 car threads joined (1 weather thread), condition variables and mutex destroyed
+
+============================================================
+ Race stopped - not every car reached the finish line
+============================================================
+ No car finished the race.
+
+ All cars at the end
+   car 1  position    1.67  status waiting  turns 21   cpu 2100 ms  boosts 0  obstacles 2  breakdowns 0  stalls 2
+   car 2  position    1.78  status waiting  turns 21   cpu 2100 ms  boosts 2  obstacles 3  breakdowns 0  stalls 2
+   car 3  position    1.56  status waiting  turns 20   cpu 2000 ms  boosts 0  obstacles 1  breakdowns 1  stalls 1
+
+ Race summary
+   rounds run       : 21
+   turns granted    : 62
+   simulated CPU    : 6200 ms total
+   weather changes  : 4 (final conditions: fog)
+   boost zones/events used : 2
+   obstacle hits    : 6 (5 of them cost a turn)
+   breakdowns       : 1
+   invariant checks : passed (0 failures)
+   invariants run   : 190 checks, 62 of them at the start of a turn
+   out-of-turn writes: 0 (checked at 62 turn ends)
+   threads joined   : 3 cars + 1 weather
+============================================================
