@@ -285,20 +285,18 @@ expect "all four threads joined" "$LOG/03_early_finisher.log" 'threads joined   
 
 # ------------------------------------------ 4. concurrent access safety ----
 # On newer Linux kernels with high ASLR entropy, older ThreadSanitizer runtimes
-# exit 66 ("unexpected memory mapping") unless ASLR is disabled for that run.
+# fail on startup (exit 66 or 139) unless ASLR is disabled for that run.
 run_tsan() {
     local tsan_env=$1
     shift
     local log=$1
     shift
-    local rc
-    env "$tsan_env" timeout "$TIMEOUT" "$@" >"$log" 2>&1
-    rc=$?
-    if [ "$rc" -eq 66 ] && grep -q 'unexpected memory mapping' "$log" && command -v setarch >/dev/null 2>&1; then
-        env "$tsan_env" timeout "$TIMEOUT" setarch "$(uname -m)" -R "$@" >"$log" 2>&1
-        rc=$?
+    local cmd=("$@")
+    if command -v setarch >/dev/null 2>&1; then
+        cmd=(setarch "$(uname -m)" -R "$@")
     fi
-    return "$rc"
+    env "$tsan_env" timeout "$TIMEOUT" "${cmd[@]}" >"$log" 2>&1
+    return $?
 }
 
 printf '\n[4] concurrent access safety\n'

@@ -41,18 +41,18 @@ one_run() {
     local label=$1 bin=$2 seed=$3 assign=${4:-}
     local log=$WORK/$label.log
     local status
+    local cmd=("$bin")
+
+    if [ "$bin" = "./race-tsan" ] && command -v setarch >/dev/null 2>&1; then
+        cmd=(setarch "$(uname -m)" -R "$bin")
+    fi
 
     if [ -n "$assign" ]; then
-        env "$assign" timeout "$TIMEOUT" "$bin" $OPTIONS -S "$seed" >"$log" 2>&1
-        status=$?
-        if [ "$status" -eq 66 ] && grep -q 'unexpected memory mapping' "$log" && command -v setarch >/dev/null 2>&1; then
-            env "$assign" timeout "$TIMEOUT" setarch "$(uname -m)" -R "$bin" $OPTIONS -S "$seed" >"$log" 2>&1
-            status=$?
-        fi
+        env "$assign" timeout "$TIMEOUT" "${cmd[@]}" $OPTIONS -S "$seed" >"$log" 2>&1
     else
-        timeout "$TIMEOUT" "$bin" $OPTIONS -S "$seed" >"$log" 2>&1
-        status=$?
+        timeout "$TIMEOUT" "${cmd[@]}" $OPTIONS -S "$seed" >"$log" 2>&1
     fi
+    status=$?
 
     if [ "$status" -ne 0 ]; then
         note_failure "$label seed $seed: exit status $status (see $log)"
