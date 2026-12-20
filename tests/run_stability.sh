@@ -44,10 +44,15 @@ one_run() {
 
     if [ -n "$assign" ]; then
         env "$assign" timeout "$TIMEOUT" "$bin" $OPTIONS -S "$seed" >"$log" 2>&1
+        status=$?
+        if [ "$status" -eq 66 ] && grep -q 'unexpected memory mapping' "$log" && command -v setarch >/dev/null 2>&1; then
+            env "$assign" timeout "$TIMEOUT" setarch "$(uname -m)" -R "$bin" $OPTIONS -S "$seed" >"$log" 2>&1
+            status=$?
+        fi
     else
         timeout "$TIMEOUT" "$bin" $OPTIONS -S "$seed" >"$log" 2>&1
+        status=$?
     fi
-    status=$?
 
     if [ "$status" -ne 0 ]; then
         note_failure "$label seed $seed: exit status $status (see $log)"

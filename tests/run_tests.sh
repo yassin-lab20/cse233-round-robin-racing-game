@@ -284,6 +284,23 @@ expect "the remaining cars still finished" "$LOG/03_early_finisher.log" '4\. car
 expect "all four threads joined" "$LOG/03_early_finisher.log" 'threads joined   : 4'
 
 # ------------------------------------------ 4. concurrent access safety ----
+# On newer Linux kernels with high ASLR entropy, older ThreadSanitizer runtimes
+# exit 66 ("unexpected memory mapping") unless ASLR is disabled for that run.
+run_tsan() {
+    local tsan_env=$1
+    shift
+    local log=$1
+    shift
+    local rc
+    env "$tsan_env" timeout "$TIMEOUT" "$@" >"$log" 2>&1
+    rc=$?
+    if [ "$rc" -eq 66 ] && grep -q 'unexpected memory mapping' "$log" && command -v setarch >/dev/null 2>&1; then
+        env "$tsan_env" timeout "$TIMEOUT" setarch "$(uname -m)" -R "$@" >"$log" 2>&1
+        rc=$?
+    fi
+    return "$rc"
+}
+
 printf '\n[4] concurrent access safety\n'
 run "$LOG/04_contention.log" -n 8 -l 200 -q 25 -s 20,18,16,14,12,10,8,6 -d 100000
 expect_exit "eight-car stress race exits with status 0" $? 0
@@ -292,8 +309,8 @@ expect "the mutual-exclusion check runs at every turn start" "$LOG/04_contention
 expect "no car moved outside its own turn in the stress race" "$LOG/04_contention.log" 'out-of-turn writes: 0 \(checked at [1-9][0-9]* turn ends\)'
 expect "all eight cars finished" "$LOG/04_contention.log" 'threads joined   : 8'
 if make -s tsan >"$LOG/04_tsan_build.log" 2>&1; then
-    TSAN_OPTIONS="halt_on_error=0" timeout "$TIMEOUT" ./race-tsan -n 8 -l 200 -q 25 \
-        -s 20,18,16,14,12,10,8,6 -d 100000 >"$LOG/04_tsan_run.log" 2>&1
+    run_tsan "TSAN_OPTIONS=halt_on_error=0" "$LOG/04_tsan_run.log" \
+        ./race-tsan -n 8 -l 200 -q 25 -s 20,18,16,14,12,10,8,6 -d 100000
     expect_exit "ThreadSanitizer build runs to completion" $? 0
     expect_no "ThreadSanitizer reports no data race" "$LOG/04_tsan_run.log" 'WARNING: ThreadSanitizer'
     expect "sanitizer build keeps the invariants" "$LOG/04_tsan_run.log" 'invariant checks : passed'
@@ -479,8 +496,8 @@ fi
 
 # ---------------------------------------- 14. sanitizers, everything on ----
 printf '\n[14] sanitizers with every extension enabled\n'
-TSAN_OPTIONS="halt_on_error=0" timeout "$TIMEOUT" ./race-tsan -n 6 -l 150 -q 30 \
-    -s 24,20,16,12,8,6 -w 200 -o 15 -e 15 -d 100000 >"$LOG/14_tsan_full.log" 2>&1
+run_tsan "TSAN_OPTIONS=halt_on_error=0" "$LOG/14_tsan_full.log" \
+    ./race-tsan -n 6 -l 150 -q 30 -s 24,20,16,12,8,6 -w 200 -o 15 -e 15 -d 100000
 expect_exit "ThreadSanitizer run with every feature exits with status 0" $? 0
 expect_no "no data race with the weather thread and the events on" "$LOG/14_tsan_full.log" 'WARNING: ThreadSanitizer'
 expect "the weather thread ran in the sanitizer build" "$LOG/14_tsan_full.log" 'cars \+ 1 weather'
